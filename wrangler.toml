@@ -1,4 +1,4 @@
-name = "finance-ai"
+name = "fintrack-ai"
 main = "src/index.ts"
 compatibility_date = "2025-05-01"
 compatibility_flags = ["nodejs_compat"]

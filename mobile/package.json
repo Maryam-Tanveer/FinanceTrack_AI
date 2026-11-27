@@ -1,5 +1,5 @@
 {
-  "name": "finance-ai-sync",
+  "name": "fintrack-ai-sync",
   "version": "1.0.0",
   "scripts": {
     "start": "expo start",

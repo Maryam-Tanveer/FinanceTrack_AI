@@ -1,4 +1,4 @@
-# ⚡ Finance AI — Personal Budgeting Bot & Dashboard on Cloudflare Workers
+# ⚡ FinTrack AI — Personal Budgeting Bot & Dashboard on Cloudflare Workers
 
 > **Minimal, Open-Source, LLM-Powered Personal Finance & Budget Manager running 100% natively on Cloudflare Workers AI.**
 

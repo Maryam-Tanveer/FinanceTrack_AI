@@ -1,5 +1,5 @@
 {
-  "name": "finance-ai",
+  "name": "fintrack-ai",
   "version": "1.0.0",
   "description": "Minimal personal budgeting and finance management LLM powered Telegram bot & dashboard on Cloudflare Workers",
   "main": "src/index.ts",
