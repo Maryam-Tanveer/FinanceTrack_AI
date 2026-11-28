@@ -84,14 +84,15 @@ Deploy to Cloudflare's global edge network:
 ```bash
 npm run deploy
 ```
-After deployment, Wrangler will output your worker URL (e.g., `https://finance-ai.<your-subdomain>.workers.dev`).
+Live deployed worker URL:
+👉 **`https://fintrack-ai.maryamtanveer1330.workers.dev`**
 
 ---
 
 ### 8. Register Telegram Webhook
 To connect your Telegram bot to your deployed Worker, simply visit:
 ```
-https://finance-ai.<your-subdomain>.workers.dev/api/telegram/setup-webhook
+https://fintrack-ai.maryamtanveer1330.workers.dev/api/telegram/setup-webhook
 ```
 Your bot will respond with `{"success": true}` and start receiving messages instantly!
 
