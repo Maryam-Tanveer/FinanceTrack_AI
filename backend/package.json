@@ -20,19 +20,23 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "tsx scripts/test-services.ts",
+    "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:watch": "vitest",
+    "test:legacy": "tsx scripts/test-services.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@hono/zod-openapi": "^1.6.4",
     "@neondatabase/serverless": "^1.1.0",
     "@prisma/adapter-neon": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@scalar/hono-api-reference": "^0.12.31",
     "better-auth": "^1.7.30",
     "fuse.js": "^7.0.0",
     "hono": "^4.13.24",
@@ -49,6 +53,7 @@
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.173.1"
   },
   "allowScripts": {

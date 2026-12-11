@@ -110,12 +110,12 @@ backend/
 │   ├── lib/                     framework singletons and factories
 │   │   ├── prisma.ts            Prisma Client factory (Neon adapter, one client per request)
 │   │   ├── auth.ts              Better Auth instance (Prisma adapter)
+│   │   ├── openapi.ts           createRouter(): OpenAPIHono whose validation errors become ValidationError
 │   │   └── logger.ts
 │   ├── middlewares/
-│   │   ├── auth.middleware.ts       requires a session, puts `user` on the context
-│   │   ├── validate.middleware.ts   zod validation for params, query, body
-│   │   ├── error.middleware.ts      maps AppError → `{ error: { code, message } }`
-│   │   ├── rate-limit.middleware.ts
+│   │   ├── context.middleware.ts    puts db, auth, user and session on the context
+│   │   ├── auth.middleware.ts       requires a session (401 otherwise)
+│   │   ├── error.middleware.ts      maps AppError and Prisma errors → `{ error: { code, message, details? } }`
 │   │   └── cors.middleware.ts
 │   ├── routes/
 │   │   ├── index.ts             mounts every router under /api
@@ -133,10 +133,11 @@ backend/
 │   │   └── telegram/            bot.ts, commands/, callbacks/, telegram.client.ts
 │   ├── jobs/                    cron jobs: daily-digest.job.ts, reminders.job.ts
 │   ├── errors/                  AppError, NotFoundError, ForbiddenError, ValidationError
-│   ├── validators/              zod request/response schemas: transaction.validator.ts …
-│   ├── types/                   Hono context types, backend-wide types
-│   └── utils/                   pure helpers: money.util.ts, date.util.ts
-├── tests/                       mirrors src/: services/, models/, routes/ (integration)
+│   ├── validators/              zod + OpenAPI request/response schemas: transaction.validator.ts …
+│   ├── presenters/              the "views": turn domain objects into API JSON (ISO dates, no userId)
+│   ├── types/                   Hono context types (app.types.ts), domain types (domain.types.ts)
+│   └── utils/                   pure helpers: money.util.ts, ledger.util.ts
+├── tests/                       Vitest, mirrors src/ (`npm test`); `npm run test:legacy` runs the old parser suite
 ├── wrangler.toml
 ├── package.json
 └── tsconfig.json

@@ -11,6 +11,11 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node, ...globals.serviceworker } },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      // `_name` marks intentionally unused values; `{ omitted, ...rest }` is how fields are dropped.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
       '@typescript-eslint/consistent-type-imports': 'error',
       'no-console': 'error',
       // Prisma ORM only: no raw SQL anywhere.
