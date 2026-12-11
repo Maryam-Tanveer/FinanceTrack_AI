@@ -31,14 +31,17 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] README rewritten; DEPLOYMENT.md added
 - Deferred to Phase 1, because the legacy repositories still depend on them: deleting `mockStore.ts` and the `MongoDB*` names
 
-### Phase 1: Backend foundation
-- [ ] Rewrite `schema.prisma` and create the first migration (replacing the startup `ensureSchema()`): Better Auth tables, `user_settings`, finance tables with `userId`, paisa amounts, `timestamptz`, foreign keys and indexes
-- [ ] Group tables: `groups`, `group_members`, `group_invites`, `group_expenses`, `expense_shares`, `settlements`
-- [ ] Kameti, recurring bills, `telegram_links`, `telegram_link_codes`, `conversation_state`, `audit_log`
-- [ ] Better Auth in the Worker: email (verification and reset emails), Google, session middleware, rate limiting
+### Phase 1: Backend foundation (in progress)
+- [x] Rewrite `schema.prisma` and create the first migration (replacing the startup `ensureSchema()`): Better Auth tables, `user_settings`, finance tables with `userId`, paisa amounts, `timestamptz`, foreign keys and indexes
+- [x] Group tables: `groups`, `group_members`, `group_invites`, `group_expenses`, `expense_shares`, `settlements`
+- [x] Kameti (shared between users), recurring bills, `telegram_links`, `telegram_link_codes`, `conversation_state`, `audit_log`
+- [x] Better Auth: email + password, session middleware (`requireAuth`), database-backed rate limiting, CORS for the web app, new-user setup (settings + 21 default categories), `GET /api/me`. Verified on Workers and Node
+- [ ] Real email delivery (verification and reset emails are only logged in development)
+- [ ] Google sign-in: code is ready; needs a Google OAuth client to test
 - [ ] Replace every hand-written SQL repository with Prisma `models/`; delete `neonClient.ts`, `ensureSchema()`, `mockStore.ts` and eventually all of `src/legacy/` (no raw SQL anywhere)
 - [ ] Drop the Groq voice fallback (third-party API); voice uses Workers AI Whisper only
 - [ ] Vitest test setup; port the useful cases from `scripts/test-services.ts`
+- [x] Legacy routes unmounted (they targeted the old schema; this also closed the open `/api/backup` and webhooks)
 - [ ] REST API (routes → controllers → services → models) with zod validation and the standard error shape. Remove `/api/backup` and the open SMS/email webhooks.
 - [ ] Services: balances derived from the ledger, transactional multi-row writes, timezone-correct month and week ranges
 - [ ] `/api/ai/parse`: the existing parser returns a preview; saving is a separate step

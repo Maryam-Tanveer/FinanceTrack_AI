@@ -144,6 +144,8 @@ backend/
 
 **Request flow:** `routes` → `middlewares` (auth, validate) → `controller` → `service` → `model` → Prisma → Neon.
 
+**Importing Prisma:** always `import … from '#prisma'` (never the generated folder path); ESLint allows it only in `models/` and `lib/prisma.ts`.
+
 **What "models" means with Prisma:** `schema.prisma` defines the tables. `models/<entity>.model.ts` is the typed data-access layer for that entity: every Prisma query for it lives there, already scoped by `userId`. Services call models, and never call Prisma directly.
 
 ## Backend rules

@@ -27,7 +27,7 @@ export default tseslint.config(
           patterns: [
             { group: ['**/frontend/**'], message: 'backend/ and frontend/ are independent projects.' },
             {
-              group: ['**/generated/prisma', '**/generated/prisma/**'],
+              group: ['#prisma', '**/generated/prisma', '**/generated/prisma/**'],
               message: 'Only models/ and lib/prisma.ts may use Prisma Client.',
             },
           ],
