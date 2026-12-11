@@ -45,7 +45,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] Legacy routes unmounted (they targeted the old schema; this also closed the open `/api/backup` and webhooks)
 - [x] REST API for accounts, categories and transactions (routes → controllers → services → models), zod validation, standard error shape, OpenAPI spec at `/api/openapi.json` and docs at `/api/docs`. Verified on Workers and Node
 - [x] People API (lend/borrow balances per currency, debt totals, aliases for the AI)
-- [ ] REST API for budgets, savings goals, bills, reminders
+- [x] REST API for budgets (monthly progress, alert threshold), savings goals (atomic contributions, achieved state, monthly amount needed), recurring bills (status, monthly cost, pay = expense + next due date in one DB transaction) and reminders
 - [x] Balances derived from the ledger (opening balance + transactions; transfers are one row), soft delete with restore
 - [x] Stats: `/api/stats/summary` (day/week/month/year in the user's timezone, previous-period comparison, category shares) and `/api/stats/trend` (buckets for charts)
 - [x] `/api/ai/parse`: English / Roman Urdu text → drafts to confirm (nothing saved). Workers AI (`llama-3.3-70b`, JSON mode) with the user's own accounts, categories and people; rules parser as fallback (amounts like 1.5k / 2 lakh, aaj/kal/parson, weekdays, Pakistani merchants). Verified with the rules parser on Workers and Node; the AI path is unit-tested and needs Cloudflare credentials to try live

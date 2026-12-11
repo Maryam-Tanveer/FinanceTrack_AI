@@ -31,6 +31,8 @@ export interface TransactionInput {
   originalAmount?: number | null;
   originalCurrency?: string | null;
   exchangeRate?: number | null;
+  /** Set when the transaction pays a recurring bill. */
+  recurringBillId?: string | null;
 }
 
 type Draft = Omit<TransactionData, 'currency'>;
@@ -51,6 +53,7 @@ const toDraft = (input: TransactionInput): Draft => ({
   originalAmount: input.originalAmount ?? null,
   originalCurrency: input.originalCurrency ?? null,
   exchangeRate: input.exchangeRate ?? null,
+  recurringBillId: input.recurringBillId ?? null,
 });
 
 /**
@@ -119,15 +122,22 @@ export const listTransactions = (
   page: { limit: number; cursor?: string },
 ) => findTransactions(db, userId, filters, page);
 
+/** Validates a new transaction and returns the data to store. Use it to write the row together with other changes. */
+export const prepareTransaction = async (
+  db: Db,
+  userId: string,
+  input: TransactionInput,
+): Promise<TransactionData> => {
+  const draft = toDraft(input);
+  const currency = await validateDraft(db, userId, draft);
+  return { ...draft, currency };
+};
+
 export const createTransaction = async (
   db: Db,
   userId: string,
   input: TransactionInput,
-): Promise<Transaction> => {
-  const draft = toDraft(input);
-  const currency = await validateDraft(db, userId, draft);
-  return insertTransaction(db, userId, { ...draft, currency });
-};
+): Promise<Transaction> => insertTransaction(db, userId, await prepareTransaction(db, userId, input));
 
 export type TransactionUpdate = Partial<Omit<TransactionInput, 'source'>>;
 
