@@ -108,10 +108,14 @@ Users personalize the app from **Settings → Appearance**. They choose from cur
 - Toasts use **Sonner**, placed bottom-right on desktop and top on mobile. Destructive actions get an **Undo** in the toast instead of a confirmation dialog where possible.
 
 ## 6. Charts
-Charts use shadcn chart components (Recharts underneath), colored only from `chart-*` tokens. The rules:
-- No 3D, no pie charts with more than 5 slices; prefer bars.
-- Axis labels in `muted-foreground`.
-- Tooltips show formatted money.
+Charts are built on **Recharts**, wrapped in our own chart components in `components/charts/` (`CashflowChart`, `CategoryDonut`, `TrendSparkline`, `BalanceChart`…). Screens never use Recharts directly. Each wrapper owns its colors, tooltip, axes, empty and loading states, so every chart in the app looks the same. The rules:
+- **Responsive.** Charts fill their container (`ResponsiveContainer`) and adapt to its width, not the window's. On narrow widths they drop gridlines, show fewer axis ticks (e.g. every other day) and switch long legends to a list under the chart. Touch: the tooltip follows the finger and the chart doesn't block page scrolling.
+- Colored only from `chart-*` tokens, so charts follow the accent and dark mode.
+- No 3D, no pie charts with more than 5 slices (smaller slices merge into "Other"); prefer bars.
+- Axis labels in `muted-foreground`; money on axes is abbreviated (Rs 45k), and tooltips show full formatted money.
+- Empty data shows an empty state, not a flat line at zero.
+- They respect `prefers-reduced-motion` (no entry animation).
+- Data comes ready-shaped from the API (`/api/stats/summary` for category shares and totals, `/api/stats/trend` for time buckets), so components only map fields to marks.
 
 ## 7. Marketing site (Phase 5, built after the app is finished)
 The marketing site uses the same tokens but is more expressive: real product screenshots and short demo clips, scroll-driven reveals with Motion, a feature tour, the Pakistan-specific perks (JazzCash/EasyPaisa, Roman Urdu, Kameti) and testimonials. It is prerendered for SEO and speed. We design it only once real screens exist to show.

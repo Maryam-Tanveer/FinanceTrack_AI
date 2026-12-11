@@ -57,3 +57,10 @@ export class ExternalServiceError extends AppError {
     super(`${service.toUpperCase().replace(/-/g, '_')}_FAILED`, message, 502);
   }
 }
+
+export class DatabaseUnavailableError extends AppError {
+  constructor(cause?: unknown) {
+    super('DATABASE_UNAVAILABLE', 'The database is temporarily unavailable. Please try again.', 503);
+    this.cause = cause;
+  }
+}

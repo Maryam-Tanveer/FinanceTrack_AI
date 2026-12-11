@@ -29,7 +29,7 @@ docs/      roadmap, design system, deployment, these conventions
 | Tables | TanStack Table |
 | Toasts | Sonner |
 | Command palette / drawers | cmdk / vaul |
-| Charts | shadcn charts (Recharts) |
+| Charts | Recharts, wrapped in our own responsive chart components (`components/charts/`) |
 | Dates | date-fns + `@date-fns/tz` (always in the user's timezone) |
 | Motion | `motion`: subtle in the app, richer on the marketing site |
 | Auth | Better Auth (server in `backend/`, React client in `frontend/`) |
@@ -47,6 +47,7 @@ features/<domain>/ e.g. transactions, accounts, budgets, groups, kameti
   api.ts           query/mutation hooks (useTransactions, useCreateTransaction)
   queries.ts       query keys + queryOptions
   lib.ts           pure domain helpers (no React)
+components/charts/ chart wrappers over Recharts (CashflowChart, CategoryDonut…)
 components/ui/     primitives (Button, Input, Dialog…), mostly shadcn, customized
 components/        shared composites (Money, PageHeader, EmptyState, DataTable, StatCard)
 lib/               api client, auth client, cn, formatters
