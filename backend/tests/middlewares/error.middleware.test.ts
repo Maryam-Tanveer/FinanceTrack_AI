@@ -40,6 +40,14 @@ describe('error handling', () => {
     expect(response.status).toBe(503);
   });
 
+  it('finds a lost database connection wrapped by another library', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const wrapped = new Error('Failed to get session', { cause: { type: 'error' } });
+    const response = await appThrowing(wrapped).request('/');
+    expect(response.status).toBe(503);
+    expect((await errorOf(response)).code).toBe('DATABASE_UNAVAILABLE');
+  });
+
   it('turns other non-Error values into a logged 500 with a body', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const response = await appThrowing('boom').request('/');

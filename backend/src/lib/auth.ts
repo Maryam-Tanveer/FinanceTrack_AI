@@ -5,6 +5,7 @@ import { resetPasswordEmail, verificationEmail } from '../services/email.service
 import type { SendEmail } from './mailer';
 import type { AppBindings } from '../types/app.types';
 import type { Db } from './prisma';
+import { detectRuntime } from '../utils/runtime.util';
 
 export interface AuthDependencies {
   env: AppBindings;
@@ -13,6 +14,13 @@ export interface AuthDependencies {
   /** Runs once after a user row is created (settings, default categories). */
   onUserCreated: (userId: string) => Promise<void>;
 }
+
+/**
+ * Where the client's IP comes from, for per-client rate limits. Only headers the platform sets
+ * itself (replacing anything the client sent): Cloudflare's `cf-connecting-ip`, and on Vercel
+ * `x-real-ip`. Without one, every visitor would share a single rate-limit bucket.
+ */
+const clientIpHeaders = (): string[] => (detectRuntime() === 'node' ? ['x-real-ip'] : ['cf-connecting-ip']);
 
 export const parseOrigins = (value: string | undefined): string[] =>
   (value ?? DEFAULT_FRONTEND_URL)
@@ -43,7 +51,7 @@ export const createAuth = ({ env, db, sendEmail, onUserCreated }: AuthDependenci
       modelName: 'authAccount',
       accountLinking: { enabled: true, trustedProviders: ['google'] },
     },
-    advanced: { database: { generateId: false } },
+    advanced: { database: { generateId: false }, ipAddress: { ipAddressHeaders: clientIpHeaders() } },
 
     emailAndPassword: {
       enabled: true,

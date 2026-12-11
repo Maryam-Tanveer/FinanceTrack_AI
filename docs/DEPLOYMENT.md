@@ -28,6 +28,8 @@ App code only ever uses the `AiRunner` interface and `c.env`. Platform details e
 
 **Current recommendation:** develop against both, and decide before the first public deploy, once Better Auth is in place and its sign-in can be tested on the Workers free plan. If sign-in hits the CPU limit, deploy the backend to Vercel.
 
+**Client IP for rate limits.** Sign-in and sign-up are rate-limited per client IP, read from `cf-connecting-ip` on Workers and `x-real-ip` on Node. Cloudflare and Vercel set these themselves. If the Node build ever runs behind another proxy, that proxy must set `x-real-ip` and overwrite any value the client sent.
+
 ## Workers AI over REST (Node / Vercel)
 1. In the Cloudflare dashboard, copy your **Account ID**.
 2. Create an API token under **My Profile → API Tokens** with the permission **Workers AI: Read**.

@@ -31,7 +31,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] README rewritten; DEPLOYMENT.md added
 - Done in Phase 1: `mockStore.ts` and the `MongoDB*` names were deleted with the legacy code
 
-### Phase 1: Backend foundation (in progress)
+### Phase 1: Backend foundation (done)
 - [x] Rewrite `schema.prisma` and create the first migration (replacing the startup `ensureSchema()`): Better Auth tables, `user_settings`, finance tables with `userId`, paisa amounts, `timestamptz`, foreign keys and indexes
 - [x] Group tables: `groups`, `group_members`, `group_invites`, `group_expenses`, `expense_shares`, `settlements`
 - [x] Kameti (shared between users), recurring bills, `telegram_links`, `telegram_link_codes`, `conversation_state`, `audit_log`
@@ -51,7 +51,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] `/api/ai/parse`: English / Roman Urdu text → drafts to confirm (nothing saved). Workers AI (`llama-3.3-70b`, JSON mode) with the user's own accounts, categories and people; rules parser as fallback (amounts like 1.5k / 2 lakh, aaj/kal/parson, weekdays, Pakistani merchants). Verified with the rules parser on Workers and Node; the AI path is unit-tested and needs Cloudflare credentials to try live
 - [x] Per-user daily AI quota (`AI_DAILY_LIMIT`, default 50, the user's local day, atomic counter in `ai_usage`). Past it, messages are still read by the rules parser and the response says `aiLimitReached`
 - [x] Telegram bot is multi-user: one-time link codes from the web app (hashed, 10 min), webhook checked with a secret, text → drafts → Save/Cancel buttons (nothing saved until Save), new people created on save, `/balance` `/summary` `/recent` `/undo` `/unlink`, private chats only. Verified end to end on Workers and Node against a fake Telegram API; needs a real bot token to try live. Voice notes and receipt photos come with Phase 3
-- [ ] Tests: money math, tenant isolation (user A can't read user B), parser fallback
+- [x] Tests: money math and parser fallback (Vitest), plus an end-to-end tenant isolation suite (`npm run test:e2e`). It probes every `/{id}` endpoint from the OpenAPI spec with another user's ids (404), checks lists and stats for leaks, cross-user references (accounts, categories, people in transactions, budgets and bills) and that every endpoint needs a session. Passes on Workers and Node
 
 ### Phase 2: App shell and core
 - [ ] Theme tokens, appearance presets, no-flash theme script

@@ -28,6 +28,10 @@ const toPrismaHttpError = (err: unknown) => {
 const isSocketErrorEvent = (value: unknown): boolean =>
   typeof value === 'object' && value !== null && 'type' in value && value.type === 'error';
 
+/** A lost database connection, as thrown by the driver or Prisma. */
+const isDatabaseUnavailable = (value: unknown): boolean =>
+  isSocketErrorEvent(value) || toPrismaHttpError(value)?.status === 503;
+
 /**
  * Hono hands only `Error` instances to `onError`; anything else escapes as an empty, unlogged 500.
  * This turns other thrown values into errors (the Neon driver's socket `ErrorEvent` becomes a 503)
@@ -45,6 +49,10 @@ export const normalizeThrown: MiddlewareHandler<AppEnv> = async (_c, next) => {
 
 /** Single place where every thrown error becomes the standard `{ error: { code, message } }` response. */
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
+  // Libraries such as Better Auth wrap a lost database connection in their own error (as `cause`).
+  if (!(err instanceof AppError) && isDatabaseUnavailable(err.cause)) {
+    return errorHandler(new DatabaseUnavailableError(err.cause), c);
+  }
   if (err instanceof AppError) {
     if (err.status >= 500) logger.error(err.message, err, { code: err.code, path: c.req.path });
     return c.json(

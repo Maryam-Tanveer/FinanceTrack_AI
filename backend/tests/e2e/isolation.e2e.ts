@@ -1,0 +1,229 @@
+/**
+ * Tenant isolation, end to end: user B must not be able to read, change or reference anything
+ * that belongs to user A, through any endpoint.
+ *
+ * Runs against a live server: `E2E_BASE_URL=http://localhost:8787/api npm run test:e2e`.
+ * The server must allow the test origin (http://localhost:5173 unless E2E_ORIGIN is set).
+ * Every `/{id}` endpoint in the OpenAPI spec is probed automatically, so new endpoints are covered
+ * as soon as they exist (one without a known request body fails here until it gets one below).
+ */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { anonymous, type ApiClient, BASE_URL, signUp } from './client';
+
+type Json = Record<string, unknown>;
+type Resource =
+  'accounts' | 'categories' | 'transactions' | 'persons' | 'budgets' | 'goals' | 'bills' | 'reminders';
+
+interface Owned {
+  ids: Record<Resource, string>;
+  /** Every id user A owns, to check that none of them shows up anywhere for user B. */
+  all: string[];
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const nextMonth = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+
+/** Valid request bodies for B's probes, so a 404 can't be a validation error in disguise. */
+const probeBody = (path: string, method: string, own: Owned): Json | undefined => {
+  if (method === 'get' || method === 'delete') return undefined;
+  if (path.endsWith('/contributions')) return { amount: 100 };
+  if (path.endsWith('/pay')) return { accountId: own.ids.accounts };
+  if (path.endsWith('/restore')) return undefined;
+  if (path.startsWith('/transactions')) return { note: 'changed by someone else' };
+  if (path.startsWith('/budgets')) return { amount: 100 };
+  if (path.startsWith('/reminders')) return { text: 'changed by someone else' };
+  return { name: 'Changed by someone else' };
+};
+
+const createData = async (api: ApiClient, owner: string): Promise<Owned> => {
+  const data = async (method: string, path: string, body: Json) => {
+    const response = await api.request(method, path, body);
+    expect(response.status, `${method} ${path}: ${JSON.stringify(response.body)}`).toBe(201);
+    return (response.body as { data: { id: string } }).data.id;
+  };
+  const accounts = await data('POST', '/accounts', {
+    name: `${owner} wallet`,
+    type: 'CASH',
+    openingBalance: 500_000,
+  });
+  const savings = await data('POST', '/accounts', {
+    name: `${owner} savings`,
+    type: 'BANK',
+    openingBalance: 0,
+  });
+  const categories = await data('POST', '/categories', { name: `${owner} hobby`, type: 'EXPENSE' });
+  const persons = await data('POST', '/persons', { name: `${owner} friend` });
+  const transactions = await data('POST', '/transactions', {
+    type: 'EXPENSE',
+    amount: 12_345,
+    accountId: accounts,
+    categoryId: categories,
+    note: `${owner} note`,
+  });
+  const loan = await data('POST', '/transactions', {
+    type: 'LEND',
+    amount: 5_000,
+    accountId: accounts,
+    personId: persons,
+  });
+  const transfer = await data('POST', '/transactions', {
+    type: 'TRANSFER',
+    amount: 1_000,
+    accountId: accounts,
+    toAccountId: savings,
+  });
+  const budgets = await data('POST', '/budgets', { categoryId: categories, amount: 100_000 });
+  const goals = await data('POST', '/goals', { name: `${owner} goal`, targetAmount: 1_000_000 });
+  const bills = await data('POST', '/bills', {
+    name: `${owner} bill`,
+    amount: 99_900,
+    nextDueOn: nextMonth,
+    accountId: accounts,
+    categoryId: categories,
+  });
+  const reminders = await data('POST', '/reminders', {
+    text: `${owner} reminder`,
+    dueAt: new Date(Date.now() + 86_400_000).toISOString(),
+  });
+  const ids = { accounts, categories, transactions, persons, budgets, goals, bills, reminders };
+  return { ids, all: [...Object.values(ids), savings, loan, transfer] };
+};
+
+/** What user A can see; compared before and after B's attempts. */
+const snapshot = async (api: ApiClient) => {
+  const paths = [
+    '/accounts',
+    '/categories',
+    '/transactions',
+    '/persons',
+    '/budgets',
+    '/goals',
+    '/bills',
+    '/reminders',
+  ];
+  const lists = await Promise.all(paths.map((path) => api.request('GET', path)));
+  lists.forEach((response, index) => expect(response.status, paths[index]).toBe(200));
+  return Object.fromEntries(paths.map((path, index) => [path, lists[index].body]));
+};
+
+describe.skipIf(!BASE_URL)('tenant isolation', () => {
+  let alice: ApiClient;
+  let bob: ApiClient;
+  let aliceData: Owned;
+  let bobData: Owned;
+  let before: Awaited<ReturnType<typeof snapshot>>;
+  let paths: Record<string, Record<string, unknown>>;
+
+  beforeAll(async () => {
+    [alice, bob] = await Promise.all([signUp('Alice'), signUp('Bob')]);
+    aliceData = await createData(alice, 'Alice');
+    bobData = await createData(bob, 'Bob');
+    before = await snapshot(alice);
+    paths = ((await bob.request('GET', '/openapi.json')).body as { paths: typeof paths }).paths;
+  }, 120_000);
+
+  it("gives 404 for every /{id} endpoint called with another user's id", async () => {
+    const probed: string[] = [];
+    for (const [path, operations] of Object.entries(paths)) {
+      if (!path.includes('{id}')) continue;
+      const resource = path.split('/')[1] as Resource;
+      const id = aliceData.ids[resource];
+      expect(id, `no test data for ${path}; add it to createData`).toBeTruthy();
+      for (const method of Object.keys(operations)) {
+        const response = await bob.request(
+          method.toUpperCase(),
+          path.replace('{id}', id),
+          probeBody(path, method, bobData),
+        );
+        expect(response.status, `${method.toUpperCase()} ${path}: ${JSON.stringify(response.body)}`).toBe(
+          404,
+        );
+        probed.push(`${method} ${path}`);
+      }
+    }
+    expect(probed.length).toBeGreaterThanOrEqual(25);
+  }, 120_000);
+
+  it("never lists or counts another user's data", async () => {
+    const listPaths = [
+      '/accounts',
+      '/categories?includeArchived=true',
+      '/transactions?includeDeleted=true',
+      '/persons?includeArchived=true',
+      '/budgets',
+      '/goals',
+      '/bills',
+      '/reminders?includeSent=true',
+      '/stats/summary?period=year',
+      '/stats/trend?period=year',
+      '/telegram/link',
+    ];
+    for (const path of listPaths) {
+      const response = await bob.request('GET', path);
+      expect(response.status, path).toBe(200);
+      const text = JSON.stringify(response.body);
+      for (const id of aliceData.all) expect(text, `${path} leaks ${id}`).not.toContain(id);
+      expect(text, `${path} shows Alice's names`).not.toContain('Alice');
+    }
+    const summary = (await bob.request('GET', '/stats/summary?period=year')).body as {
+      data: { expense: number };
+    };
+    expect(summary.data.expense).toBe(12_345); // Bob's own expense only
+  });
+
+  it("rejects references to another user's records", async () => {
+    const own = bobData.ids;
+    const other = aliceData.ids;
+    const attempts: [string, string, Json][] = [
+      ['POST', '/transactions', { type: 'EXPENSE', amount: 100, accountId: other.accounts }],
+      [
+        'POST',
+        '/transactions',
+        { type: 'EXPENSE', amount: 100, accountId: own.accounts, categoryId: other.categories },
+      ],
+      [
+        'POST',
+        '/transactions',
+        { type: 'LEND', amount: 100, accountId: own.accounts, personId: other.persons },
+      ],
+      [
+        'POST',
+        '/transactions',
+        { type: 'TRANSFER', amount: 100, accountId: own.accounts, toAccountId: other.accounts },
+      ],
+      ['PATCH', `/transactions/${own.transactions}`, { accountId: other.accounts }],
+      ['PATCH', `/transactions/${own.transactions}`, { categoryId: other.categories }],
+      ['POST', '/budgets', { categoryId: other.categories, amount: 100 }],
+      ['POST', '/bills', { name: 'x', amount: 100, nextDueOn: today, accountId: other.accounts }],
+      ['POST', '/bills', { name: 'y', amount: 100, nextDueOn: today, categoryId: other.categories }],
+      ['POST', `/bills/${own.bills}/pay`, { accountId: other.accounts }],
+    ];
+    for (const [method, path, body] of attempts) {
+      const response = await bob.request(method, path, body);
+      expect([400, 404], `${method} ${path} ${JSON.stringify(body)} → ${response.status}`).toContain(
+        response.status,
+      );
+    }
+  });
+
+  it("leaves the other user's data exactly as it was", async () => {
+    expect(await snapshot(alice)).toEqual(before);
+  });
+
+  it('requires a session everywhere except health, docs and the Telegram webhook', async () => {
+    const guest = anonymous();
+    const open = new Set(['/health', '/openapi.json', '/docs']);
+    for (const [path, operations] of Object.entries(paths)) {
+      if (open.has(path) || path.startsWith('/auth')) continue;
+      for (const method of Object.keys(operations)) {
+        const target = path.replace('{id}', aliceData.ids[path.split('/')[1] as Resource] ?? 'x');
+        const response = await guest.request(
+          method.toUpperCase(),
+          target,
+          probeBody(path, method, aliceData),
+        );
+        expect(response.status, `${method.toUpperCase()} ${path}`).toBe(401);
+      }
+    }
+  });
+});
