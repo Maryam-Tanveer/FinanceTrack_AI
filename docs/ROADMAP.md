@@ -24,7 +24,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 ### Phase 0: Cleanup
 - [ ] Delete `frontend/`, `mobile/`, `src/db/client.ts`, `src/db/mockStore.ts`
 - [ ] Remove unused deps: `node-fetch`, `dotenv`, `ws`, `@types/ws`, `mongodb`, `@prisma/extension-accelerate`; align Prisma packages on v7 stable
-- [ ] Restructure into `apps/api`, `apps/web` and `packages/shared` (npm workspaces)
+- [ ] Restructure into `backend/`, `frontend/` (new) and `shared/` (npm workspaces). Move the Worker into `backend/` with the layered layout (routes, middlewares, controllers, services, models) from CONVENTIONS.md
 - [ ] Upgrade wrangler (3 to 4). Check that the new majors (TypeScript 7, Hono 5) work with the tooling, or pin to the previous major.
 - [ ] Add ESLint, Prettier, Husky + lint-staged, `.dev.vars.example`
 - [ ] Remove the misleading `MongoDB*` names. Rewrite the README.
@@ -34,7 +34,8 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [ ] Group tables: `groups`, `group_members`, `group_invites`, `group_expenses`, `expense_shares`, `settlements`
 - [ ] Kameti, recurring bills, `telegram_links`, `telegram_link_codes`, `conversation_state`, `audit_log`
 - [ ] Better Auth in the Worker: email (verification and reset emails), Google, session middleware, rate limiting
-- [ ] REST API with zod validation and the standard error shape. Remove `/api/backup` and the open SMS/email webhooks.
+- [ ] Replace every hand-written SQL repository with Prisma `models/`; delete `neonClient.ts` and `ensureSchema()` (no raw SQL anywhere)
+- [ ] REST API (routes → controllers → services → models) with zod validation and the standard error shape. Remove `/api/backup` and the open SMS/email webhooks.
 - [ ] Services: balances derived from the ledger, transactional multi-row writes, timezone-correct month and week ranges
 - [ ] `/api/ai/parse`: the existing parser returns a preview; saving is a separate step
 - [ ] Telegram bot becomes multi-user (chat → linked user); the whitelist is replaced by linking

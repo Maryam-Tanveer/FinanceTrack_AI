@@ -33,7 +33,7 @@ There are three layers. **Only layer 3 is used in components.**
  neutral scale        --income, --expense     text-income, text-muted-foreground
 ```
 
-- **File:** `apps/web/src/styles/theme.css`. This is the single source of truth.
+- **File:** `frontend/src/styles/theme.css`. This is the single source of truth.
 - **Format:** OKLCH colors, so presets stay perceptually even and dark mode is predictable.
 - **Tailwind v4, CSS-first:** tokens are exposed with `@theme inline`. There is no `tailwind.config.js`.
 - **Naming follows shadcn/ui conventions:** `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `chart-1…5`, `sidebar-*`. Generated components therefore work without edits. We add domain tokens on top of these.
