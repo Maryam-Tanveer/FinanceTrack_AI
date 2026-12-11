@@ -20,3 +20,20 @@ export const toDbAmount = (value: number): bigint => {
 
 export const sumAmounts = (values: readonly number[]): number =>
   values.reduce((total, value) => total + value, 0);
+
+/**
+ * Money for text channels (Telegram, emails): "Rs 1,500", "Rs 1,250.50", "$20". The web app
+ * formats money itself; this is only for messages the backend writes.
+ */
+export const formatMoney = (minor: number, currency: string): string => {
+  const major = minor / 100;
+  const formatted = new Intl.NumberFormat('en-PK', {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: Number.isInteger(major) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(major);
+  // en-PK writes "Rs 1,500" for PKR; make sure there's a space after the symbol.
+  return formatted.replace(/^(-?)Rs\.?\s?/, '$1Rs ');
+};

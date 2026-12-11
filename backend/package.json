@@ -28,7 +28,8 @@
     "prisma:studio": "prisma studio",
     "postinstall": "prisma generate",
     "test:watch": "vitest",
-    "test:legacy": "tsx scripts/test-services.ts"
+    "test:legacy": "tsx scripts/test-services.ts",
+    "telegram:webhook": "tsx --env-file-if-exists=.env --env-file-if-exists=.dev.vars scripts/telegram-webhook.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

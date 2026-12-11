@@ -59,6 +59,7 @@ export const ERROR_RESPONSES = {
   401: errorResponse('Not signed in'),
   404: errorResponse('Not found'),
   409: errorResponse('Conflict with existing data'),
+  503: errorResponse('A required service is unavailable or not configured'),
 } as const;
 
 export const jsonBody = <T extends z.ZodType>(schema: T) => ({

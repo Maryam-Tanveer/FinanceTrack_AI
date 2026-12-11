@@ -35,6 +35,8 @@ export const envSchema = z.object({
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_BOT_USERNAME: z.string().optional(),
   TELEGRAM_WEBHOOK_SECRET: z.string().optional(),
+  /** Only for tests: a local fake of the Telegram Bot API. */
+  TELEGRAM_API_BASE: z.url().optional(),
   TELEGRAM_GROUP_BOT_TOKEN: z.string().optional(),
   TELEGRAM_SECRET_TOKEN: z.string().optional(),
   TELEGRAM_CHAT_ID: z.string().optional(),

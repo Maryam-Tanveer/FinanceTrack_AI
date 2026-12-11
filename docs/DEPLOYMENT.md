@@ -35,6 +35,15 @@ App code only ever uses the `AiRunner` interface and `c.env`. Platform details e
 
 The free daily Workers AI allowance is shared between the binding and the REST API.
 
+## Telegram bot (optional)
+1. In Telegram, open **@BotFather**, send `/newbot` and follow the steps. Copy the token.
+2. Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (without `@`) and `TELEGRAM_WEBHOOK_SECRET` (`openssl rand -hex 32`) on the backend host.
+3. Deploy, then run `npm run telegram:webhook` once from `backend/` with the same values in `.env`. It points Telegram at `<BETTER_AUTH_URL>/api/telegram/webhook` and sets the bot's command menu.
+
+Users connect from **Settings → Telegram** in the web app: it opens `t.me/<bot>?start=<code>`, and the one-time code (valid 10 minutes, stored only as a hash) links that Telegram account. Until the three variables are set, the bot is hidden in the app and the webhook answers 404.
+
+To test the bot locally, expose the dev server over https (for example `cloudflared tunnel --url http://localhost:8787`) and run the script with `TELEGRAM_WEBHOOK_URL=<tunnel>/api/telegram/webhook`.
+
 ## Commands (run inside `backend/`)
 
 | Task | Command |
@@ -44,6 +53,7 @@ The free daily Workers AI allowance is shared between the binding and the REST A
 | Deploy to Cloudflare | `npm run deploy:cloudflare` |
 | Set a Cloudflare secret | `npx wrangler secret put <NAME>` |
 | Apply DB migrations (production) | `npm run prisma:deploy` |
+| Register the Telegram webhook | `npm run telegram:webhook` |
 
 The Vercel setup (function entry, `vercel.json`, cron) is added when we first deploy there.
 

@@ -19,6 +19,9 @@ export type AppBindings = LegacyEnv & {
   SMTP_USER?: string;
   SMTP_PASSWORD?: string;
   EMAIL_FROM?: string;
+  TELEGRAM_BOT_USERNAME?: string;
+  TELEGRAM_WEBHOOK_SECRET?: string;
+  TELEGRAM_API_BASE?: string;
 };
 
 /** Per-request values set by middlewares (`c.get(...)`). */

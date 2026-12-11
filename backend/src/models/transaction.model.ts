@@ -141,3 +141,16 @@ export const setTransactionDeleted = async (
   id: string,
   deletedAt: Date | null,
 ): Promise<Transaction> => toTransaction(await db.transaction.update({ where: { id }, data: { deletedAt } }));
+
+/** The most recent active transaction from a channel created after `since`, e.g. for /undo in Telegram. */
+export const findLatestTransaction = async (
+  db: Db,
+  userId: string,
+  { source, since }: { source: TransactionSource; since: Date },
+): Promise<Transaction | null> => {
+  const row = await db.transaction.findFirst({
+    where: { userId, source, deletedAt: null, createdAt: { gte: since } },
+    orderBy: { createdAt: 'desc' },
+  });
+  return row ? toTransaction(row) : null;
+};
