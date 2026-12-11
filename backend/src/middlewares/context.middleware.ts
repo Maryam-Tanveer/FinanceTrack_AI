@@ -1,7 +1,9 @@
 import { createMiddleware } from 'hono/factory';
 import { createAuth } from '../lib/auth';
 import { createPrismaClient, type Db } from '../lib/prisma';
-import { logEmail } from '../services/email.service';
+import { logger } from '../lib/logger';
+import type { SendEmail } from '../lib/mailer';
+import { resolveEmailSender } from '../services/email.service';
 import { initializeNewUser } from '../services/user.service';
 import type { AppEnv } from '../types/app.types';
 import { detectRuntime } from '../utils/runtime.util';
@@ -18,13 +20,29 @@ const getDb = (connectionString: string | undefined): { db: Db; perRequest: bool
   return { db: createPrismaClient(connectionString), perRequest: true };
 };
 
+/**
+ * Sends email after the response, so a slow or failing mail server can't break sign-up and the
+ * response time doesn't reveal whether an account exists. On Workers, `waitUntil` keeps it running.
+ */
+const sendInBackground =
+  (send: SendEmail, keepAlive: (promise: Promise<unknown>) => void): SendEmail =>
+  async (message) => {
+    keepAlive(
+      send(message).catch((error: unknown) =>
+        logger.error('Email could not be sent', error, { subject: message.subject }),
+      ),
+    );
+  };
+
 /** Puts the database client, the auth instance and the (optional) signed-in user on the context. */
 export const requestContext = createMiddleware<AppEnv>(async (c, next) => {
   const { db, perRequest } = getDb(c.env.DATABASE_URL);
   const auth = createAuth({
     env: c.env,
     db,
-    sendEmail: logEmail,
+    sendEmail: sendInBackground(resolveEmailSender(c.env), (promise) => {
+      if (detectRuntime() !== 'node') c.executionCtx.waitUntil(promise);
+    }),
     onUserCreated: (userId) => initializeNewUser(db, userId),
   });
 

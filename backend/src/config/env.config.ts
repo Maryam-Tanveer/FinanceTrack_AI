@@ -20,12 +20,21 @@ export const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
+  // Email over SMTP (Gmail by default). Without user and password, emails are only logged.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.string().regex(/^\d+$/).optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
+
   // Workers AI over REST (only needed when not running on Cloudflare Workers)
   CLOUDFLARE_ACCOUNT_ID: z.string().optional(),
   CLOUDFLARE_AI_API_TOKEN: z.string().optional(),
 
   // Telegram (optional channel)
   TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_BOT_USERNAME: z.string().optional(),
+  TELEGRAM_WEBHOOK_SECRET: z.string().optional(),
   TELEGRAM_GROUP_BOT_TOKEN: z.string().optional(),
   TELEGRAM_SECRET_TOKEN: z.string().optional(),
   TELEGRAM_CHAT_ID: z.string().optional(),

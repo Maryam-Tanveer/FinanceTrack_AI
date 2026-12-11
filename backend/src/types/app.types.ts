@@ -14,6 +14,11 @@ export type AppBindings = LegacyEnv & {
   FRONTEND_URL?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_USER?: string;
+  SMTP_PASSWORD?: string;
+  EMAIL_FROM?: string;
 };
 
 /** Per-request values set by middlewares (`c.get(...)`). */
