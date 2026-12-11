@@ -1,0 +1,20 @@
+name = "fintrack-backend"
+main = "src/index.ts"
+compatibility_date = "2025-05-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# Native Workers AI binding (on other platforms the REST API is used instead; see src/lib/ai.ts)
+[ai]
+binding = "AI"
+
+# Cron triggers (enabled in Phase 4)
+# [triggers]
+# crons = ["0 3 * * *"]
+
+[vars]
+ENVIRONMENT = "production"
+DEFAULT_CURRENCY = "PKR"
+USER_TIMEZONE = "Asia/Karachi"
+
+# Secrets (set with `npx wrangler secret put <NAME>`), listed in .dev.vars.example

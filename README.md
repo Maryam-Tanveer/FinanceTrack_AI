@@ -1,126 +1,49 @@
-# ⚡ FinTrack AI — Personal Budgeting Bot & Dashboard on Cloudflare Workers
+# FinTrack AI
 
-> **Minimal, Open-Source, LLM-Powered Personal Finance & Budget Manager running 100% natively on Cloudflare Workers AI.**
+**AI-powered personal finance for Pakistan.** Track spending across JazzCash, EasyPaisa, banks and cash. Log expenses by typing in English or Roman Urdu, by voice note or with a receipt photo. Split bills with friends, run your kameti, and get insights into where your money goes, on the web or through Telegram.
 
----
+> 🚧 FinTrack AI is being rebuilt from a single-user Telegram bot into a multi-user web product. See the [roadmap](docs/ROADMAP.md).
 
-## 🌟 Key Features
+## Repository
 
-- 🤖 **100% Cloudflare Workers AI**: Powered natively by Cloudflare's free AI models (`@cf/meta/llama-3.1-8b-instruct` for text parsing, `@cf/meta/llama-3.2-11b-vision-instruct` for receipt screenshots, and `@cf/openai/whisper` for voice notes).
-- 🎙️ **Urdu & English Voice Notes**: Send voice messages directly in Telegram chat (*"Bhai JazzCash se 2500 PKR petrol ke liye diye"*), and Workers AI Whisper transcribes and structures the transaction automatically!
-- 🤝 **Splitwise-Style Group Bill Splitting**: Split shared group expenses (*"Paid 6000 for dinner with Ali, Usman, Bilal - split 4 ways"*) and auto-update individual ledgers.
-- 📄 **PDF Bank Statement Bulk Import**: Upload Meezan, HBL, JazzCash, or EasyPaisa PDF statements to auto-extract transaction rows with Workers AI.
-- 💱 **Multi-Currency Conversion**: Automatic exchange rate conversion for USD, EUR, GBP, AED, SAR into PKR for freelancers and international transfers.
-- 🇵🇰 **Pakistani Payment Services & Bank Support**: Native tracking for JazzCash, EasyPaisa, NayaPay, SadaPay, Meezan Bank, HBL, UBL, Bank Alfalah, Cash, and custom wallets.
-- 👥 **Smart Person & Multi-Account Merging**: Auto-resolves counterparties (e.g. "Ali K" vs "Ali Khan"). Uses interactive **Telegram Inline Buttons** for human approval before merging records or balances.
-- ⏰ **Automated Daily Digest Crons**: Cloudflare Worker scheduled triggers send daily morning balance pings (8:00 AM PKT) and bill due warnings to Telegram.
-- 📱 **Telegram Mini App (TWA) & React Dashboard**: Built with React 18, Vite, Lucide icons, and Telegram WebApp SDK (`frontend/`). Includes CSV export, category breakdown, and person ledgers.
-- 🗄️ **Neon Postgres**: Serverless PostgreSQL database using `@neondatabase/serverless` — zero cold starts, ultra-fast HTTP SQL query execution natively on Cloudflare Workers.
+```
+backend/   REST API, auth, Telegram bot, AI services   (Hono · Prisma · Neon · Cloudflare Workers AI)
+frontend/  Web app                                     (React · Vite · Tailwind CSS)
+docs/      Roadmap, design system, conventions, deployment
+```
 
----
+`backend/` and `frontend/` are independent projects: each has its own dependencies and is deployed on its own. They communicate only over the HTTP API.
 
-## 🚀 Quick Setup Guide
+## Getting started (backend)
 
-### 1. Prerequisites
-- [Node.js](https://nodejs.org/) v18+ & npm
-- A [Cloudflare Account](https://dash.cloudflare.com/) (Free tier)
-- A [Telegram Account](https://telegram.org/)
-- A [Neon Postgres Account](https://neon.tech/) (Free tier)
+Requirements: Node.js 22+, a [Neon](https://neon.tech) database, and a Cloudflare account for Workers AI.
 
----
-
-### 2. Install Dependencies
 ```bash
+cd backend
 npm install
-cd frontend && npm install && npm run build && cd ..
+cp .dev.vars.example .dev.vars   # fill in your values
+npm run dev                      # Cloudflare Workers runtime, http://localhost:8787
+# or
+npm run dev:node                 # Node.js runtime
 ```
 
----
+Check it's running: `GET http://localhost:8787/api/health`.
 
-### 3. Create Telegram Bot
-1. Open Telegram and search for [@BotFather](https://t.me/BotFather).
-2. Send `/newbot` and follow instructions to get your `TELEGRAM_BOT_TOKEN`.
-3. Create a random secret string for `TELEGRAM_SECRET_TOKEN` (e.g. `my_secret_token_123`).
-4. Copy your Telegram Chat ID for `TELEGRAM_CHAT_ID` (for automated morning digests).
+| Script | What it does |
+|---|---|
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` / `npm run format` | ESLint / Prettier |
+| `npm test` | Service tests |
+| `npm run prisma:migrate` | Create and apply a DB migration (development) |
 
----
+## Documentation
+- [Roadmap](docs/ROADMAP.md): decisions and progress
+- [Design system](docs/DESIGN_SYSTEM.md): tokens, theming, UI principles
+- [Conventions](docs/CONVENTIONS.md): structure and code rules
+- [Deployment](docs/DEPLOYMENT.md): Cloudflare Workers or Vercel
 
-### 4. Configure Neon Postgres
-1. Log in to [Neon Console](https://console.neon.tech/).
-2. Create a project and database (`neondb`).
-3. Copy your connection string `DATABASE_URL` (`postgresql://user:pass@ep-xyz.eastus2.azure.neon.tech/neondb?sslmode=require`).
+## Tech stack
+Hono · Better Auth · Prisma ORM · Neon Postgres · Cloudflare Workers AI (Llama, Whisper, vision) · React · Vite · Tailwind CSS · shadcn/ui · TanStack Router & Query
 
----
-
-### 5. Set Environment Secrets in Cloudflare Workers
-Run the following commands to configure production secrets:
-
-```bash
-npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put TELEGRAM_SECRET_TOKEN
-npx wrangler secret put TELEGRAM_CHAT_ID
-npx wrangler secret put DATABASE_URL
-npx wrangler secret put DASHBOARD_PASSCODE
-```
-
-Alternatively, for local development, copy `.env.example` to `.dev.vars`:
-```bash
-cp .env.example .dev.vars
-```
-
----
-
-### 6. Local Development
-Run local dev server powered by Wrangler:
-```bash
-npm run dev
-```
-Visit `http://localhost:8787` in your browser to test the Web Dashboard UI!
-
----
-
-### 7. Deploy to Cloudflare Workers
-Deploy to Cloudflare's global edge network:
-```bash
-npm run deploy
-```
-Live deployed worker URL:
-👉 **`https://fintrack-ai.maryamtanveer1330.workers.dev`**
-
----
-
-### 8. Register Telegram Webhook
-To connect your Telegram bot to your deployed Worker, simply visit:
-```
-https://fintrack-ai.maryamtanveer1330.workers.dev/api/telegram/setup-webhook
-```
-Your bot will respond with `{"success": true}` and start receiving messages instantly!
-
----
-
-## 📱 Telegram Commands Summary
-
-| Command | Description |
-| :--- | :--- |
-| `/start` | Welcome guide & interactive setup instructions |
-| `/summary` | Monthly income vs expense summary & account balance breakdown |
-| `/accounts` | List balances across JazzCash, EasyPaisa, Meezan, HBL, Cash |
-| `/persons` | List counterparty balances (who owes you / who you owe) |
-| `/query <question>` | Ask Cloudflare Workers AI any financial question in natural language |
-| `/help` | Detailed command help |
-
----
-
-## 🛠️ Technology Stack
-
-- **Runtime**: Cloudflare Workers
-- **Router**: Hono
-- **AI Models**: Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct`, `@cf/meta/llama-3.2-11b-vision-instruct`, `@cf/openai/whisper`)
-- **Frontend**: React 18 + Vite + Telegram Mini App SDK (`frontend/`)
-- **Database**: Neon Postgres (`@neondatabase/serverless`)
-- **Fuzzy Matching**: Fuse.js
-
----
-
-## 📄 License
-MIT License. Open Source & free to use!
+## License
+MIT © Maryam Tanveer

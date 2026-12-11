@@ -1,0 +1,7 @@
+src/legacy/
+src/generated/
+scripts/
+prisma/migrations/
+dist/
+.wrangler/
+package-lock.json

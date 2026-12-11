@@ -1,0 +1,47 @@
+# Deployment
+
+`backend/` and `frontend/` are deployed **separately**. The backend is written to run on either **Cloudflare Workers** or **Node.js (Vercel)**, so the host can be chosen, or changed later, without code changes. AI always uses **Cloudflare Workers AI** on the free tier.
+
+## How the backend stays portable
+
+| Concern | Cloudflare Workers | Node / Vercel |
+|---|---|---|
+| Entry point | `src/index.ts` (`fetch` + `scheduled`) | `src/server.ts` locally; a Vercel function entry (added at deploy time) |
+| Env vars | wrangler vars and secrets | `process.env` → `createNodeBindings()` in `config/env.config.ts` |
+| Workers AI | Native `AI` binding (`wrangler.toml`) | REST API: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_API_TOKEN` (`lib/ai.ts`) |
+| Database | Neon over HTTPS (Prisma + Neon adapter) | same |
+| Scheduled jobs | Cron triggers in `wrangler.toml` | Vercel Cron calling a protected `/api/jobs/*` endpoint (Phase 4) |
+
+App code only ever uses the `AiRunner` interface and `c.env`. Platform details exist only in the entry files and `lib/ai.ts`.
+
+## Choosing the backend host
+
+| | Cloudflare Workers (Free) | Cloudflare Workers (Paid, $5/mo) | Vercel (Hobby, free) |
+|---|---|---|---|
+| CPU time per request | ~10 ms. **Better Auth password hashing can exceed this.** | 30 s default | Generous (Node functions) |
+| Workers AI | Binding | Binding | REST API (same free quota) |
+| Cold starts | Near zero | Near zero | Small |
+
+**Current recommendation:** develop against both, and decide before the first public deploy, once Better Auth is in place and its sign-in can be tested on the Workers free plan. If sign-in hits the CPU limit, deploy the backend to Vercel.
+
+## Workers AI over REST (Node / Vercel)
+1. In the Cloudflare dashboard, copy your **Account ID**.
+2. Create an API token under **My Profile → API Tokens** with the permission **Workers AI: Read**.
+3. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_API_TOKEN` in `.dev.vars` (local) or in the Vercel project settings.
+
+The free daily Workers AI allowance is shared between the binding and the REST API.
+
+## Commands (run inside `backend/`)
+
+| Task | Command |
+|---|---|
+| Local dev on the Workers runtime | `npm run dev` |
+| Local dev on Node | `npm run dev:node` |
+| Deploy to Cloudflare | `npm run deploy:cloudflare` |
+| Set a Cloudflare secret | `npx wrangler secret put <NAME>` |
+| Apply DB migrations (production) | `npm run prisma:deploy` |
+
+The Vercel setup (function entry, `vercel.json`, cron) is added when we first deploy there.
+
+## Frontend
+The frontend is a static Vite build and deploys to either Cloudflare (Workers static assets) or Vercel. It only needs the backend's public URL (`VITE_API_URL`). If the two run on different domains, the backend's CORS and auth cookie settings must allow the frontend origin; this is configured in Phase 1.

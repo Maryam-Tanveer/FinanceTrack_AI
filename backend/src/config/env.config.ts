@@ -1,0 +1,45 @@
+import { z } from 'zod';
+import { resolveAiRunner } from '../lib/ai';
+import type { AppBindings } from '../types/app.types';
+
+/**
+ * Every environment variable the backend reads. On Cloudflare these come from
+ * wrangler vars/secrets; on Node/Vercel from `process.env` (locally: `.dev.vars`).
+ */
+export const envSchema = z.object({
+  ENVIRONMENT: z.enum(['development', 'production', 'test']).default('development'),
+  DEFAULT_CURRENCY: z.string().default('PKR'),
+  USER_TIMEZONE: z.string().default('Asia/Karachi'),
+  DATABASE_URL: z.url().optional(),
+
+  // Workers AI over REST (only needed when not running on Cloudflare Workers)
+  CLOUDFLARE_ACCOUNT_ID: z.string().optional(),
+  CLOUDFLARE_AI_API_TOKEN: z.string().optional(),
+
+  // Telegram (optional channel)
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_GROUP_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_SECRET_TOKEN: z.string().optional(),
+  TELEGRAM_CHAT_ID: z.string().optional(),
+  TELEGRAM_ALLOWED_USER_IDS: z.string().optional(),
+
+  // LEGACY: removed in Phase 1
+  DASHBOARD_PASSCODE: z.string().optional(),
+  GROQ_API_KEY: z.string().optional(),
+});
+
+export type EnvVars = z.infer<typeof envSchema>;
+
+export const parseEnv = (source: Record<string, unknown>): EnvVars => {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Invalid environment configuration:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+};
+
+/** Builds the same bindings object Cloudflare would inject, for Node/Vercel runtimes. */
+export const createNodeBindings = (source: Record<string, unknown>): AppBindings => {
+  const vars = parseEnv(source);
+  return { ...vars, AI: resolveAiRunner(vars) };
+};

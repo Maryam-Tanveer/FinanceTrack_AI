@@ -1,0 +1,58 @@
+{
+  "name": "fintrack-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinTrack AI backend: REST API, auth, Telegram bot and AI services. Runs on Cloudflare Workers or Node (Vercel).",
+  "author": "Maryam Tanveer",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:node": "tsx watch --env-file-if-exists=.env --env-file-if-exists=.dev.vars src/server.ts",
+    "start:node": "tsx --env-file-if-exists=.env --env-file-if-exists=.dev.vars src/server.ts",
+    "deploy:cloudflare": "wrangler deploy",
+    "build:cloudflare": "wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "tsx scripts/test-services.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@neondatabase/serverless": "^1.1.0",
+    "@prisma/adapter-neon": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "fuse.js": "^7.0.0",
+    "hono": "^4.13.24",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "wrangler": "^4.173.1"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261208.1": true
+  }
+}
