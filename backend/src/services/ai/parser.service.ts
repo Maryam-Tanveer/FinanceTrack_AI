@@ -1,9 +1,10 @@
 import { TZDate } from '@date-fns/tz';
-import { DEFAULT_CURRENCY, DEFAULT_TIMEZONE } from '../../config/constants';
+import { DEFAULT_AI_DAILY_LIMIT, DEFAULT_CURRENCY, DEFAULT_TIMEZONE } from '../../config/constants';
 import type { AiRunner } from '../../lib/ai';
 import { logger } from '../../lib/logger';
 import type { Db } from '../../lib/prisma';
 import { listAccounts } from '../../models/account.model';
+import { countAiRequest } from '../../models/ai-usage.model';
 import { listCategories } from '../../models/category.model';
 import { listPersons } from '../../models/person.model';
 import { findUserSettings } from '../../models/user-settings.model';
@@ -20,8 +21,19 @@ export type ParseSource = 'ai' | 'rules';
 
 export interface ParseResult {
   source: ParseSource;
+  /** True when the user's daily AI allowance is used up, so the rules parser answered. */
+  aiLimitReached: boolean;
   drafts: TransactionDraft[];
 }
+
+export interface AiOptions {
+  ai: AiRunner | undefined;
+  /** AI requests allowed per user per day (their local date). */
+  dailyLimit?: number;
+}
+
+/** The user's local calendar date, as the UTC midnight Prisma stores for a date column. */
+const localDay = (now: TZDate): Date => new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 
 const withTimeout = async <T>(promise: Promise<T>, ms: number): Promise<T> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -71,7 +83,7 @@ const parseWithAi = async (
 export const parseTransactionText = async (
   db: Db,
   userId: string,
-  ai: AiRunner | undefined,
+  { ai, dailyLimit = DEFAULT_AI_DAILY_LIMIT }: AiOptions,
   text: string,
 ): Promise<ParseResult> => {
   const [settings, accounts, categories, persons] = await Promise.all([
@@ -84,7 +96,9 @@ export const parseTransactionText = async (
   const now = TZDate.tz(resolveTimezone(settings?.timezone, DEFAULT_TIMEZONE));
   const context: ParseContext = { accounts, categories, persons, now };
 
-  const fromAi = ai ? await parseWithAi(ai, text, context, currency) : null;
+  // Only requests that would really reach the AI count toward the limit.
+  const aiLimitReached = ai ? (await countAiRequest(db, userId, localDay(now))) > dailyLimit : false;
+  const fromAi = ai && !aiLimitReached ? await parseWithAi(ai, text, context, currency) : null;
   const candidates = fromAi ?? parseWithRules(text, context);
   const draftContext = {
     accounts,
@@ -96,6 +110,7 @@ export const parseTransactionText = async (
 
   return {
     source: fromAi ? 'ai' : 'rules',
+    aiLimitReached,
     drafts: candidates.map((candidate) => finalizeDraft(candidate, draftContext)),
   };
 };

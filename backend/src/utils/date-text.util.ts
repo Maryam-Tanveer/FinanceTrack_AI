@@ -17,7 +17,15 @@ const MONTH_INDEX: Record<string, number> = {
   nov: 10,
   dec: 11,
 };
-const MONTHS = Object.keys(MONTH_INDEX).join('|');
+
+/**
+ * Month names, short or full ("mar", "march"). Only real month words, so "Market 32" or "decent 5"
+ * are not read as dates. Look a match up with `monthIndex`.
+ */
+export const MONTH_PATTERN =
+  '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+
+const monthIndex = (word: string): number => MONTH_INDEX[word.slice(0, 3).toLowerCase()];
 
 /** Weekday words (English and Roman Urdu) → JavaScript day number (0 = Sunday). */
 const WEEKDAYS: readonly [RegExp, number][] = [
@@ -49,17 +57,17 @@ const explicitDate = (text: string, now: TZDate): TZDate | null => {
   if (iso) return day(now, Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
 
   const dayMonth = new RegExp(
-    `\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTHS})[a-z]*(?:,?\\s+(\\d{4}))?`,
+    `\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTH_PATTERN})\\b(?:,?\\s+(\\d{4})\\b)?`,
     'i',
   ).exec(text);
   const monthDay = new RegExp(
-    `\\b(${MONTHS})[a-z]*\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?`,
+    `\\b(${MONTH_PATTERN})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4})\\b)?`,
     'i',
   ).exec(text);
   const named = dayMonth
-    ? { date: Number(dayMonth[1]), month: MONTH_INDEX[dayMonth[2].toLowerCase()], year: dayMonth[3] }
+    ? { date: Number(dayMonth[1]), month: monthIndex(dayMonth[2]), year: dayMonth[3] }
     : monthDay
-      ? { date: Number(monthDay[2]), month: MONTH_INDEX[monthDay[1].toLowerCase()], year: monthDay[3] }
+      ? { date: Number(monthDay[2]), month: monthIndex(monthDay[1]), year: monthDay[3] }
       : null;
 
   // Pakistan writes dates day first: 12/11 is 12 November.

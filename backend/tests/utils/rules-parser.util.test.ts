@@ -121,4 +121,33 @@ describe('parseWithRules', () => {
     expect(draft).toMatchObject({ amount: null, categoryId: 'Groceries', missing: ['amount'] });
     expect(draft.aiConfidence).toBeLessThan(0.5);
   });
+
+  it('never reads a phone number as the amount', () => {
+    expect(one('Call 03084045205 for payment')).toMatchObject({ amount: null });
+    expect(one('+923001234567 ko 1000 bheje')).toMatchObject({ amount: 100_000 });
+  });
+
+  it('only treats real month names as dates', () => {
+    const draft = one('Bought items at Imtiaz Super Market 3200');
+    expect(draft).toMatchObject({ amount: 320_000, categoryId: 'Groceries' });
+    expect(draft.occurredAt.toISOString()).toBe('2026-12-12T10:00:00.000Z'); // now, not "March 32"
+    expect(one('decent 5 chai 900').occurredAt.toISOString()).toBe('2026-12-12T10:00:00.000Z'); // not 5 Dec
+    expect(one('paid 700 on 5 March').occurredAt.toISOString()).toBe('2026-03-05T07:00:00.000Z');
+  });
+
+  it('reads hazar and lac amounts and known merchants', () => {
+    expect(one('1.5 hazar groceries')).toMatchObject({ amount: 150_000, categoryId: 'Groceries' });
+    expect(one('1 lac rent')).toMatchObject({ amount: 10_000_000, categoryId: 'Rent' });
+    expect(one('Paid K-Electric bill 4500')).toMatchObject({
+      amount: 450_000,
+      categoryId: 'Bills & Utilities',
+    });
+    expect(one('Rode Careem captain 650')).toMatchObject({ amount: 65_000, categoryId: 'Transport' });
+  });
+
+  it('drops leftover joining words from the note', () => {
+    expect(one('2 hazaar ka doodh').note).toBe('Doodh');
+    const [, second] = parse('Spent 500 on lunch and 300 on rickshaw');
+    expect(second).toMatchObject({ amount: 30_000, note: 'Rickshaw', categoryId: 'Transport' });
+  });
 });

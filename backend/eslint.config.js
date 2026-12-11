@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   // LEGACY code and the old test scripts are rewritten in Phase 1; generated code is never linted.
-  { ignores: ['src/legacy/**', 'scripts/**', 'src/generated/**', 'dist/**', '.wrangler/**'] },
+  { ignores: ['scripts/**', 'src/generated/**', 'dist/**', '.wrangler/**'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

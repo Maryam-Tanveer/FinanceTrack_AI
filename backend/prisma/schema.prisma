@@ -57,6 +57,7 @@ model User {
   reminders         Reminder[]
   persons           Person[]
   conversationState ConversationState[]
+  aiUsage           AiUsage[]
   auditLogs         AuditLog[]          @relation("AuditLogUser")
 
   groupsCreated       Group[]
@@ -728,6 +729,20 @@ model ConversationState {
   @@unique([userId, channel, key])
   @@index([expiresAt])
   @@map("conversation_states")
+}
+
+/// AI requests per user per day (the user's local date), so one user can't use up the shared
+/// free Workers AI allowance. Past the daily limit, parsing falls back to the rules parser.
+model AiUsage {
+  userId    String
+  day       DateTime @db.Date
+  requests  Int      @default(0)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("ai_usage")
 }
 
 /// Append-only history of important changes (who did what, when): personal, group and kameti.

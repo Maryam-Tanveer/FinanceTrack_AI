@@ -1,3 +1,5 @@
+import { MONTH_PATTERN } from './date-text.util';
+
 /** Amount words in free text: "1.5k", "2 lakh", "Rs 1,250.50", "$20", "500 rupay". */
 
 const MULTIPLIERS: readonly [RegExp, number][] = [
@@ -16,15 +18,13 @@ const CURRENCY_WORDS: readonly [RegExp, string][] = [
   [/^(sar|riyals?)$/i, 'SAR'],
 ];
 
-const MONTHS = 'jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec';
-
 /** Numbers that are not amounts: dates, times, phone numbers, "3 days ago". */
 const NON_AMOUNT_PATTERNS: readonly RegExp[] = [
   /(?:\+92|0092|\b0)3\d{2}[-\s]?\d{7}\b/g,
   /\b\d{4}-\d{2}-\d{2}\b/g,
   /\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/g,
-  new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})[a-z]*(?:,?\\s+\\d{4})?`, 'gi'),
-  new RegExp(`\\b(?:${MONTHS})[a-z]*\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?`, 'gi'),
+  new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH_PATTERN}\\b(?:,?\\s+\\d{4}\\b)?`, 'gi'),
+  new RegExp(`\\b${MONTH_PATTERN}\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s+\\d{4}\\b)?`, 'gi'),
   /\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/gi,
   /\b\d{1,2}:\d{2}\b/g,
   /\b\d+\s+(?:days?|din|weeks?|hafte)\s+(?:ago|pehl[ea]y?|pehle)\b/gi,

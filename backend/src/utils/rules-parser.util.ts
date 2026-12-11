@@ -110,7 +110,8 @@ const noteFrom = (text: string, amount: AmountMention | null): string | null => 
   const cleaned = withoutAmount
     .replace(/\s+/g, ' ')
     .replace(/^[\s,.:;-]+|[\s,.:;-]+$/g, '')
-    .replace(/^(?:and|aur|phir|then)\s+/i, '')
+    // Leftover joining words once the amount is gone: "500 for lunch", "2 hazar ka doodh".
+    .replace(/^(?:(?:and|aur|phir|then|on|for|ka|ki|ke)\s+)+/i, '')
     .slice(0, 120);
   return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : null;
 };
