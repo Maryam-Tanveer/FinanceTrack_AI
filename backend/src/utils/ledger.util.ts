@@ -1,4 +1,10 @@
-import type { Account, AccountWithBalance, CategoryType, TransactionType } from '../types/domain.types';
+import type {
+  Account,
+  AccountWithBalance,
+  CategoryType,
+  CurrencyAmounts,
+  TransactionType,
+} from '../types/domain.types';
 
 /** How each transaction type moves money and which references it needs. */
 export interface TransactionRule {
@@ -67,6 +73,55 @@ export const totalsByCurrency = (accounts: readonly AccountWithBalance[]): Recor
         [account.currency]: (totals[account.currency] ?? 0) + account.balance,
       }),
       {},
+    );
+
+/** Total amount per (person, type, currency) for transactions linked to a person. */
+export interface PersonFlowSum {
+  personId: string;
+  type: TransactionType;
+  currency: string;
+  amount: number;
+}
+
+const withoutZeros = (amounts: CurrencyAmounts): CurrencyAmounts =>
+  Object.fromEntries(Object.entries(amounts).filter(([, amount]) => amount !== 0));
+
+/** Balance per person and currency. Positive: they owe the user. Settled currencies are left out. */
+export const computePersonBalances = (flows: readonly PersonFlowSum[]): Map<string, CurrencyAmounts> => {
+  const balances = flows.reduce((acc, flow) => {
+    const current = acc.get(flow.personId) ?? {};
+    const effect = TRANSACTION_RULES[flow.type].personEffect * flow.amount;
+    return acc.set(flow.personId, {
+      ...current,
+      [flow.currency]: (current[flow.currency] ?? 0) + effect,
+    });
+  }, new Map<string, CurrencyAmounts>());
+
+  return new Map([...balances].map(([personId, amounts]) => [personId, withoutZeros(amounts)]));
+};
+
+export interface DebtTotals {
+  /** What others owe the user, per currency (positive). */
+  owedToYou: CurrencyAmounts;
+  /** What the user owes others, per currency (positive). */
+  youOwe: CurrencyAmounts;
+}
+
+const addTo = (amounts: CurrencyAmounts, currency: string, amount: number): CurrencyAmounts => ({
+  ...amounts,
+  [currency]: (amounts[currency] ?? 0) + amount,
+});
+
+/** Splits person balances into money owed to the user and money the user owes. */
+export const debtTotals = (balances: readonly CurrencyAmounts[]): DebtTotals =>
+  balances
+    .flatMap((amounts) => Object.entries(amounts))
+    .reduce<DebtTotals>(
+      (totals, [currency, amount]) =>
+        amount > 0
+          ? { ...totals, owedToYou: addTo(totals.owedToYou, currency, amount) }
+          : { ...totals, youOwe: addTo(totals.youOwe, currency, -amount) },
+      { owedToYou: {}, youOwe: {} },
     );
 
 export interface TransactionShape {

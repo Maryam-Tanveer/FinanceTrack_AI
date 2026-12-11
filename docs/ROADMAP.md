@@ -44,9 +44,10 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [ ] Port the useful cases from `scripts/test-services.ts` to Vitest
 - [x] Legacy routes unmounted (they targeted the old schema; this also closed the open `/api/backup` and webhooks)
 - [x] REST API for accounts, categories and transactions (routes → controllers → services → models), zod validation, standard error shape, OpenAPI spec at `/api/openapi.json` and docs at `/api/docs`. Verified on Workers and Node
-- [ ] REST API for persons (lend/borrow), budgets, savings goals, bills, reminders
+- [x] People API (lend/borrow balances per currency, debt totals, aliases for the AI)
+- [ ] REST API for budgets, savings goals, bills, reminders
 - [x] Balances derived from the ledger (opening balance + transactions; transfers are one row), soft delete with restore
-- [ ] Stats and summaries with timezone-correct month and week ranges
+- [x] Stats: `/api/stats/summary` (day/week/month/year in the user's timezone, previous-period comparison, category shares) and `/api/stats/trend` (buckets for charts)
 - [ ] `/api/ai/parse`: the existing parser returns a preview; saving is a separate step
 - [ ] Telegram bot becomes multi-user (chat → linked user); the whitelist is replaced by linking
 - [ ] Tests: money math, tenant isolation (user A can't read user B), parser fallback
@@ -56,6 +57,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [ ] Auth screens: sign in, sign up, verify email, forgot and reset password
 - [ ] Onboarding wizard: currency/timezone → accounts and opening balances → optional budget or goal
 - [ ] App shell: sidebar, mobile tab bar, ⌘K command palette, user menu
+- [ ] Chart components on Recharts (responsive, token-colored)
 - [ ] Dashboard, Transactions (table, filters, edit, delete with undo), Accounts (and transfers)
 
 ### Phase 3: Hero features

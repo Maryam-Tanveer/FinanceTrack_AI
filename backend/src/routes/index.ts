@@ -6,6 +6,8 @@ import { accountRoutes } from './account.routes';
 import { authRoutes } from './auth.routes';
 import { categoryRoutes } from './category.routes';
 import { healthRoutes } from './health.routes';
+import { personRoutes } from './person.routes';
+import { statsRoutes } from './stats.routes';
 import { transactionRoutes } from './transaction.routes';
 import { userRoutes } from './user.routes';
 
@@ -38,3 +40,5 @@ apiRoutes.route('/me', userRoutes);
 apiRoutes.route('/accounts', accountRoutes);
 apiRoutes.route('/categories', categoryRoutes);
 apiRoutes.route('/transactions', transactionRoutes);
+apiRoutes.route('/persons', personRoutes);
+apiRoutes.route('/stats', statsRoutes);

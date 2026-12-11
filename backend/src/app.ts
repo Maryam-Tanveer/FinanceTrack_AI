@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { corsMiddleware } from './middlewares/cors.middleware';
-import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
+import { errorHandler, normalizeThrown, notFoundHandler } from './middlewares/error.middleware';
 import { apiRoutes } from './routes';
 import type { AppEnv } from './types/app.types';
 
@@ -14,6 +14,7 @@ import type { AppEnv } from './types/app.types';
 export const createApp = () => {
   const app = new Hono<AppEnv>();
 
+  app.use('*', normalizeThrown);
   app.use('/api/*', corsMiddleware);
   app.route('/api', apiRoutes);
 

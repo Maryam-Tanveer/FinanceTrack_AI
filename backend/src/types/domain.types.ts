@@ -82,3 +82,23 @@ export interface Transaction {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface Person {
+  id: string;
+  userId: string;
+  name: string;
+  /** Other spellings the AI should match ("Ali K", "Ali bhai"). */
+  aliases: string[];
+  phone: string | null;
+  note: string | null;
+  archivedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** Minor units per currency. Positive: they owe the user. Negative: the user owes them. */
+export type CurrencyAmounts = Record<string, number>;
+
+export interface PersonWithBalance extends Person {
+  balances: CurrencyAmounts;
+}
