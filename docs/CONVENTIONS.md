@@ -138,7 +138,7 @@ backend/
 │   ├── presenters/              the "views": turn domain objects into API JSON (ISO dates, no userId)
 │   ├── types/                   Hono context types (app.types.ts), domain types (domain.types.ts)
 │   └── utils/                   pure helpers: money.util.ts, ledger.util.ts
-├── tests/                       Vitest, mirrors src/ (`npm test`); `npm run test:legacy` runs the old parser suite
+├── tests/                       Vitest, mirrors src/ (`npm test`)
 ├── wrangler.toml
 ├── package.json
 └── tsconfig.json

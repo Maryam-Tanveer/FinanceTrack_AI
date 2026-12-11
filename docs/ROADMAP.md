@@ -29,7 +29,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] wrangler 4, TypeScript 6.0 (7 waits for typescript-eslint support), Hono stays on 4.x until Phase 1
 - [x] ESLint (blocks raw SQL, cross-imports and Prisma use outside `models/`), Prettier, Husky + lint-staged, `.dev.vars.example`
 - [x] README rewritten; DEPLOYMENT.md added
-- Deferred to Phase 1, because the legacy repositories still depend on them: deleting `mockStore.ts` and the `MongoDB*` names
+- Done in Phase 1: `mockStore.ts` and the `MongoDB*` names were deleted with the legacy code
 
 ### Phase 1: Backend foundation (in progress)
 - [x] Rewrite `schema.prisma` and create the first migration (replacing the startup `ensureSchema()`): Better Auth tables, `user_settings`, finance tables with `userId`, paisa amounts, `timestamptz`, foreign keys and indexes
@@ -38,10 +38,10 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] Better Auth: email + password, session middleware (`requireAuth`), database-backed rate limiting, CORS for the web app, new-user setup (settings + 21 default categories), `GET /api/me`. Verified on Workers and Node
 - [x] Email delivery: Gmail SMTP with Nodemailer (works on Workers and Node, sent in the background), HTML + text emails for verification and password reset. Logged instead when SMTP isn't set
 - [x] Google sign-in configured (account linking, account picker); `.env.example` explains every variable and where to get it. Needs real OAuth credentials to try end to end
-- [ ] Replace every hand-written SQL repository with Prisma `models/`; delete `neonClient.ts`, `ensureSchema()`, `mockStore.ts` and eventually all of `src/legacy/` (no raw SQL anywhere)
-- [ ] Drop the Groq voice fallback (third-party API); voice uses Workers AI Whisper only
-- [x] Vitest test setup (`npm test`); the old parser suite still runs as `npm run test:legacy`
-- [ ] Port the useful cases from `scripts/test-services.ts` to Vitest
+- [x] Every hand-written SQL repository replaced by Prisma `models/`; `src/legacy/` (with `neonClient.ts`, `ensureSchema()`, `mockStore.ts`) deleted, and its env vars (`TELEGRAM_CHAT_ID`, `TELEGRAM_ALLOWED_USER_IDS`, `TELEGRAM_GROUP_BOT_TOKEN`, `TELEGRAM_SECRET_TOKEN`, `DASHBOARD_PASSCODE`, `GROQ_API_KEY`) removed. No raw SQL anywhere
+- [x] Groq voice fallback dropped with the legacy code; voice (Phase 3) uses Workers AI Whisper only
+- [x] Vitest test setup (`npm test`)
+- [x] Useful cases from the old `scripts/test-services.ts` ported to Vitest (phone numbers, hazar/lac, merchants, compound sentences). This found and fixed a bug: "Market 3200" was read as the date March 32
 - [x] Legacy routes unmounted (they targeted the old schema; this also closed the open `/api/backup` and webhooks)
 - [x] REST API for accounts, categories and transactions (routes → controllers → services → models), zod validation, standard error shape, OpenAPI spec at `/api/openapi.json` and docs at `/api/docs`. Verified on Workers and Node
 - [x] People API (lend/borrow balances per currency, debt totals, aliases for the AI)
@@ -49,7 +49,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] Balances derived from the ledger (opening balance + transactions; transfers are one row), soft delete with restore
 - [x] Stats: `/api/stats/summary` (day/week/month/year in the user's timezone, previous-period comparison, category shares) and `/api/stats/trend` (buckets for charts)
 - [x] `/api/ai/parse`: English / Roman Urdu text → drafts to confirm (nothing saved). Workers AI (`llama-3.3-70b`, JSON mode) with the user's own accounts, categories and people; rules parser as fallback (amounts like 1.5k / 2 lakh, aaj/kal/parson, weekdays, Pakistani merchants). Verified with the rules parser on Workers and Node; the AI path is unit-tested and needs Cloudflare credentials to try live
-- [ ] Per-user daily AI quota (protects the free Workers AI allowance once there are many users)
+- [x] Per-user daily AI quota (`AI_DAILY_LIMIT`, default 50, the user's local day, atomic counter in `ai_usage`). Past it, messages are still read by the rules parser and the response says `aiLimitReached`
 - [x] Telegram bot is multi-user: one-time link codes from the web app (hashed, 10 min), webhook checked with a secret, text → drafts → Save/Cancel buttons (nothing saved until Save), new people created on save, `/balance` `/summary` `/recent` `/undo` `/unlink`, private chats only. Verified end to end on Workers and Node against a fake Telegram API; needs a real bot token to try live. Voice notes and receipt photos come with Phase 3
 - [ ] Tests: money math, tenant isolation (user A can't read user B), parser fallback
 

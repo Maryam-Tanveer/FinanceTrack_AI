@@ -1,7 +1,6 @@
 import { TZDate } from '@date-fns/tz';
 import { DEFAULT_TIMEZONE } from '../config/constants';
 import { AppError } from '../errors/app.error';
-import type { AiRunner } from '../lib/ai';
 import { logger } from '../lib/logger';
 import type { Db } from '../lib/prisma';
 import type { InlineButton, TelegramClient } from '../lib/telegram';
@@ -33,7 +32,7 @@ import {
 } from '../utils/telegram-format.util';
 import { formatMoney } from '../utils/money.util';
 import { listAccounts } from './account.service';
-import { parseTransactionText } from './ai/parser.service';
+import { type AiOptions, parseTransactionText } from './ai/parser.service';
 import { createPerson } from './person.service';
 import { getCashflowSummary } from './stats.service';
 import { createTransaction, deleteTransaction, listTransactions } from './transaction.service';
@@ -69,7 +68,7 @@ export interface TelegramUpdate {
 export interface BotDependencies {
   db: Db;
   telegram: TelegramClient;
-  ai: AiRunner | undefined;
+  ai: AiOptions;
   /** Web app address, shown in messages. */
   appUrl: string;
 }
@@ -248,7 +247,12 @@ const handleStart = async (
 };
 
 const handleText = async (deps: BotDependencies, chatId: string, userId: string, text: string) => {
-  const { drafts } = await parseTransactionText(deps.db, userId, deps.ai, text.slice(0, MAX_MESSAGE_LENGTH));
+  const { drafts, aiLimitReached } = await parseTransactionText(
+    deps.db,
+    userId,
+    deps.ai,
+    text.slice(0, MAX_MESSAGE_LENGTH),
+  );
   if (drafts.every((draft) => draft.amount === null && draft.originalAmount === null)) {
     return deps.telegram.sendMessage(
       chatId,
@@ -256,7 +260,11 @@ const handleText = async (deps: BotDependencies, chatId: string, userId: string,
     );
   }
   const [names, timezone] = await Promise.all([nameLookup(deps.db, userId), userTimezone(deps.db, userId)]);
-  const preview = formatDraftPreview(drafts, names, timezone);
+  const preview =
+    formatDraftPreview(drafts, names, timezone) +
+    (aiLimitReached
+      ? "\n\n<i>Today's AI limit is used up, so I read this with basic rules. Check it before saving.</i>"
+      : '');
   if (!drafts.some(isSavable)) return deps.telegram.sendMessage(chatId, preview);
 
   const token = randomToken(9);

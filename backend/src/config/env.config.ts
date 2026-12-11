@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { resolveAiRunner } from '../lib/ai';
+import { DEFAULT_AI_DAILY_LIMIT } from './constants';
 import type { AppBindings } from '../types/app.types';
 
 /**
@@ -30,6 +31,8 @@ export const envSchema = z.object({
   // Workers AI over REST (only needed when not running on Cloudflare Workers)
   CLOUDFLARE_ACCOUNT_ID: z.string().optional(),
   CLOUDFLARE_AI_API_TOKEN: z.string().optional(),
+  /** AI requests per user per day; past it, parsing uses the rules parser. */
+  AI_DAILY_LIMIT: z.string().regex(/^\d+$/).optional(),
 
   // Telegram (optional channel)
   TELEGRAM_BOT_TOKEN: z.string().optional(),
@@ -37,14 +40,6 @@ export const envSchema = z.object({
   TELEGRAM_WEBHOOK_SECRET: z.string().optional(),
   /** Only for tests: a local fake of the Telegram Bot API. */
   TELEGRAM_API_BASE: z.url().optional(),
-  TELEGRAM_GROUP_BOT_TOKEN: z.string().optional(),
-  TELEGRAM_SECRET_TOKEN: z.string().optional(),
-  TELEGRAM_CHAT_ID: z.string().optional(),
-  TELEGRAM_ALLOWED_USER_IDS: z.string().optional(),
-
-  // LEGACY: removed in Phase 1
-  DASHBOARD_PASSCODE: z.string().optional(),
-  GROQ_API_KEY: z.string().optional(),
 });
 
 export type EnvVars = z.infer<typeof envSchema>;
@@ -61,4 +56,10 @@ export const parseEnv = (source: Record<string, unknown>): EnvVars => {
 export const createNodeBindings = (source: Record<string, unknown>): AppBindings => {
   const vars = parseEnv(source);
   return { ...vars, AI: resolveAiRunner(vars) };
+};
+
+/** AI requests per user per day. On Workers the value arrives unparsed, so it is checked here. */
+export const aiDailyLimit = (env: Pick<AppBindings, 'AI_DAILY_LIMIT'>): number => {
+  const value = Number(env.AI_DAILY_LIMIT);
+  return env.AI_DAILY_LIMIT && Number.isInteger(value) && value >= 0 ? value : DEFAULT_AI_DAILY_LIMIT;
 };

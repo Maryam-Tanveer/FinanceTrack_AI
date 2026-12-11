@@ -1,6 +1,8 @@
 export const DEFAULT_CURRENCY = 'PKR';
 export const DEFAULT_TIMEZONE = 'Asia/Karachi';
 export const DEFAULT_FRONTEND_URL = 'http://localhost:5173';
+/** AI requests per user per day when AI_DAILY_LIMIT is not set. */
+export const DEFAULT_AI_DAILY_LIMIT = 50;
 
 export interface DefaultCategory {
   name: string;

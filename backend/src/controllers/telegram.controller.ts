@@ -1,5 +1,6 @@
 import type { RouteHandler } from '@hono/zod-openapi';
 import type { Context } from 'hono';
+import { aiDailyLimit } from '../config/env.config';
 import { createTelegramClient } from '../lib/telegram';
 import { logger } from '../lib/logger';
 import { presentTelegramLink, presentTelegramLinkCode } from '../presenters/telegram.presenter';
@@ -69,7 +70,12 @@ export const telegramWebhookHandler = async (c: Context<AppEnv>) => {
   const telegram = createTelegramClient(config.botToken, { apiBase: c.env.TELEGRAM_API_BASE });
   try {
     await handleTelegramUpdate(
-      { db: c.get('db'), telegram, ai: c.env.AI, appUrl: appUrl(c.env) },
+      {
+        db: c.get('db'),
+        telegram,
+        ai: { ai: c.env.AI, dailyLimit: aiDailyLimit(c.env) },
+        appUrl: appUrl(c.env),
+      },
       parsed.data,
     );
   } catch (error) {

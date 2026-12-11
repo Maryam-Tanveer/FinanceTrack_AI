@@ -50,6 +50,9 @@ export const ParseResponseSchema = z
       source: z
         .enum(['ai', 'rules'])
         .openapi({ description: 'Whether Workers AI or the rules parser read it.' }),
+      aiLimitReached: z.boolean().openapi({
+        description: "True when today's AI allowance is used up and the rules parser answered instead.",
+      }),
       drafts: z.array(DraftSchema),
     }),
   })
