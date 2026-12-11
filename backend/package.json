@@ -28,6 +28,7 @@
     "prisma:studio": "prisma studio",
     "postinstall": "prisma generate",
     "test:watch": "vitest",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "telegram:webhook": "tsx --env-file-if-exists=.env --env-file-if-exists=.dev.vars scripts/telegram-webhook.ts"
   },
   "dependencies": {

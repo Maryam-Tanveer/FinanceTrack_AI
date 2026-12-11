@@ -33,7 +33,9 @@ Check it's running: `GET http://localhost:8787/api/health`.
 |---|---|
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` / `npm run format` | ESLint / Prettier |
-| `npm test` | Service tests |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | End-to-end tests against a running server: `E2E_BASE_URL=http://localhost:8787/api npm run test:e2e` |
+| `npm run telegram:webhook` | Register the Telegram bot's webhook (see docs/DEPLOYMENT.md) |
 | `npm run prisma:migrate` | Create and apply a DB migration (development) |
 
 ## Documentation

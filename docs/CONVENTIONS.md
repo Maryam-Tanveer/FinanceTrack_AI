@@ -138,7 +138,8 @@ backend/
 │   ├── presenters/              the "views": turn domain objects into API JSON (ISO dates, no userId)
 │   ├── types/                   Hono context types (app.types.ts), domain types (domain.types.ts)
 │   └── utils/                   pure helpers: money.util.ts, ledger.util.ts
-├── tests/                       Vitest, mirrors src/ (`npm test`)
+├── tests/                       Vitest unit tests, mirror src/ (`npm test`)
+│   └── e2e/                     against a running server (`npm run test:e2e`), e.g. tenant isolation
 ├── wrangler.toml
 ├── package.json
 └── tsconfig.json
