@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { fromDbAmount, fromDbAmountOrNull, sumAmounts, toDbAmount } from '../../src/utils/money.util';
+import {
+  formatMoney,
+  fromDbAmount,
+  fromDbAmountOrNull,
+  sumAmounts,
+  toDbAmount,
+} from '../../src/utils/money.util';
 
 describe('money.util', () => {
   it('converts between BigInt minor units and numbers', () => {
@@ -17,5 +23,13 @@ describe('money.util', () => {
   it('sums amounts', () => {
     expect(sumAmounts([100, 250, -50])).toBe(300);
     expect(sumAmounts([])).toBe(0);
+  });
+});
+
+describe('formatMoney', () => {
+  it('formats minor units for display', () => {
+    expect(formatMoney(150000, 'PKR')).toBe('Rs 1,500');
+    expect(formatMoney(-50050, 'PKR')).toBe('-Rs 500.50');
+    expect(formatMoney(1999, 'USD')).toBe('$19.99');
   });
 });

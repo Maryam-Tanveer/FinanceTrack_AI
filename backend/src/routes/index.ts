@@ -13,6 +13,7 @@ import { healthRoutes } from './health.routes';
 import { personRoutes } from './person.routes';
 import { reminderRoutes } from './reminder.routes';
 import { statsRoutes } from './stats.routes';
+import { telegramRoutes } from './telegram.routes';
 import { transactionRoutes } from './transaction.routes';
 import { userRoutes } from './user.routes';
 
@@ -52,3 +53,4 @@ apiRoutes.route('/goals', goalRoutes);
 apiRoutes.route('/bills', billRoutes);
 apiRoutes.route('/reminders', reminderRoutes);
 apiRoutes.route('/ai', aiRoutes);
+apiRoutes.route('/telegram', telegramRoutes);

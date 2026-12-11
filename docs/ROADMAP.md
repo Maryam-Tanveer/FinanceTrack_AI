@@ -50,7 +50,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] Stats: `/api/stats/summary` (day/week/month/year in the user's timezone, previous-period comparison, category shares) and `/api/stats/trend` (buckets for charts)
 - [x] `/api/ai/parse`: English / Roman Urdu text → drafts to confirm (nothing saved). Workers AI (`llama-3.3-70b`, JSON mode) with the user's own accounts, categories and people; rules parser as fallback (amounts like 1.5k / 2 lakh, aaj/kal/parson, weekdays, Pakistani merchants). Verified with the rules parser on Workers and Node; the AI path is unit-tested and needs Cloudflare credentials to try live
 - [ ] Per-user daily AI quota (protects the free Workers AI allowance once there are many users)
-- [ ] Telegram bot becomes multi-user (chat → linked user); the whitelist is replaced by linking
+- [x] Telegram bot is multi-user: one-time link codes from the web app (hashed, 10 min), webhook checked with a secret, text → drafts → Save/Cancel buttons (nothing saved until Save), new people created on save, `/balance` `/summary` `/recent` `/undo` `/unlink`, private chats only. Verified end to end on Workers and Node against a fake Telegram API; needs a real bot token to try live. Voice notes and receipt photos come with Phase 3
 - [ ] Tests: money math, tenant isolation (user A can't read user B), parser fallback
 
 ### Phase 2: App shell and core
