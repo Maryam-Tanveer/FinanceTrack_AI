@@ -13,10 +13,18 @@ datasource db {
   provider = "postgresql"
 }
 
+// Two builds of the same client: Node (local Node, Vercel) and workerd (Cloudflare Workers).
+// Code imports `#prisma`; package.json "imports" picks the right build per platform.
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
-  // Target runtime (workerd for Cloudflare, nodejs for Vercel) is set with the deploy target.
+  output   = "../src/generated/prisma/node"
+  runtime  = "nodejs"
+}
+
+generator clientWorkerd {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma/workerd"
+  runtime  = "workerd"
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

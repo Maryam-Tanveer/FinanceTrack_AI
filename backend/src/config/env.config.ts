@@ -12,6 +12,14 @@ export const envSchema = z.object({
   USER_TIMEZONE: z.string().default('Asia/Karachi'),
   DATABASE_URL: z.url().optional(),
 
+  // Auth (Better Auth)
+  BETTER_AUTH_SECRET: z.string().min(32).optional(),
+  BETTER_AUTH_URL: z.url().optional(),
+  /** Comma-separated web app origins allowed to call the API with cookies. */
+  FRONTEND_URL: z.string().optional(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+
   // Workers AI over REST (only needed when not running on Cloudflare Workers)
   CLOUDFLARE_ACCOUNT_ID: z.string().optional(),
   CLOUDFLARE_AI_API_TOKEN: z.string().optional(),
