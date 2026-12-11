@@ -9,15 +9,28 @@ export class AppError extends Error {
     readonly code: string,
     message: string,
     readonly status: ContentfulStatusCode = 500,
+    /** Extra, client-safe information (e.g. which fields are invalid). */
+    readonly details?: unknown,
   ) {
     super(message);
     this.name = new.target.name;
   }
 }
 
+export interface FieldIssue {
+  path: string;
+  message: string;
+}
+
 export class ValidationError extends AppError {
-  constructor(message = 'The request is invalid.') {
-    super('VALIDATION_ERROR', message, 400);
+  constructor(message = 'The request is invalid.', issues?: FieldIssue[]) {
+    super('VALIDATION_ERROR', message, 400, issues ? { issues } : undefined);
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message: string) {
+    super('CONFLICT', message, 409);
   }
 }
 

@@ -40,10 +40,13 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [ ] Google sign-in: code is ready; needs a Google OAuth client to test
 - [ ] Replace every hand-written SQL repository with Prisma `models/`; delete `neonClient.ts`, `ensureSchema()`, `mockStore.ts` and eventually all of `src/legacy/` (no raw SQL anywhere)
 - [ ] Drop the Groq voice fallback (third-party API); voice uses Workers AI Whisper only
-- [ ] Vitest test setup; port the useful cases from `scripts/test-services.ts`
+- [x] Vitest test setup (`npm test`); the old parser suite still runs as `npm run test:legacy`
+- [ ] Port the useful cases from `scripts/test-services.ts` to Vitest
 - [x] Legacy routes unmounted (they targeted the old schema; this also closed the open `/api/backup` and webhooks)
-- [ ] REST API (routes → controllers → services → models) with zod validation and the standard error shape. Remove `/api/backup` and the open SMS/email webhooks.
-- [ ] Services: balances derived from the ledger, transactional multi-row writes, timezone-correct month and week ranges
+- [x] REST API for accounts, categories and transactions (routes → controllers → services → models), zod validation, standard error shape, OpenAPI spec at `/api/openapi.json` and docs at `/api/docs`. Verified on Workers and Node
+- [ ] REST API for persons (lend/borrow), budgets, savings goals, bills, reminders
+- [x] Balances derived from the ledger (opening balance + transactions; transfers are one row), soft delete with restore
+- [ ] Stats and summaries with timezone-correct month and week ranges
 - [ ] `/api/ai/parse`: the existing parser returns a preview; saving is a separate step
 - [ ] Telegram bot becomes multi-user (chat → linked user); the whitelist is replaced by linking
 - [ ] Tests: money math, tenant isolation (user A can't read user B), parser fallback
