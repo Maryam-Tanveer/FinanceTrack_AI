@@ -17,4 +17,4 @@ ENVIRONMENT = "production"
 DEFAULT_CURRENCY = "PKR"
 USER_TIMEZONE = "Asia/Karachi"
 
-# Secrets (set with `npx wrangler secret put <NAME>`), listed in .dev.vars.example
+# Secrets (set with `npx wrangler secret put <NAME>`), listed and explained in .env.example

@@ -31,7 +31,7 @@ App code only ever uses the `AiRunner` interface and `c.env`. Platform details e
 ## Workers AI over REST (Node / Vercel)
 1. In the Cloudflare dashboard, copy your **Account ID**.
 2. Create an API token under **My Profile → API Tokens** with the permission **Workers AI: Read**.
-3. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_API_TOKEN` in `.dev.vars` (local) or in the Vercel project settings.
+3. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_API_TOKEN` in `.env` (local) or in the Vercel project settings.
 
 The free daily Workers AI allowance is shared between the binding and the REST API.
 

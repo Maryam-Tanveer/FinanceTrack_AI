@@ -36,8 +36,8 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] Group tables: `groups`, `group_members`, `group_invites`, `group_expenses`, `expense_shares`, `settlements`
 - [x] Kameti (shared between users), recurring bills, `telegram_links`, `telegram_link_codes`, `conversation_state`, `audit_log`
 - [x] Better Auth: email + password, session middleware (`requireAuth`), database-backed rate limiting, CORS for the web app, new-user setup (settings + 21 default categories), `GET /api/me`. Verified on Workers and Node
-- [ ] Real email delivery (verification and reset emails are only logged in development)
-- [ ] Google sign-in: code is ready; needs a Google OAuth client to test
+- [x] Email delivery: Gmail SMTP with Nodemailer (works on Workers and Node, sent in the background), HTML + text emails for verification and password reset. Logged instead when SMTP isn't set
+- [x] Google sign-in configured (account linking, account picker); `.env.example` explains every variable and where to get it. Needs real OAuth credentials to try end to end
 - [ ] Replace every hand-written SQL repository with Prisma `models/`; delete `neonClient.ts`, `ensureSchema()`, `mockStore.ts` and eventually all of `src/legacy/` (no raw SQL anywhere)
 - [ ] Drop the Groq voice fallback (third-party API); voice uses Workers AI Whisper only
 - [x] Vitest test setup (`npm test`); the old parser suite still runs as `npm run test:legacy`

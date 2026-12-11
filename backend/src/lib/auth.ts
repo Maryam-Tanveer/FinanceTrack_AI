@@ -1,7 +1,8 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { DEFAULT_FRONTEND_URL } from '../config/constants';
-import type { SendEmail } from '../services/email.service';
+import { resetPasswordEmail, verificationEmail } from '../services/email.service';
+import type { SendEmail } from './mailer';
 import type { AppBindings } from '../types/app.types';
 import type { Db } from './prisma';
 
@@ -36,32 +37,36 @@ export const createAuth = ({ env, db, sendEmail, onUserCreated }: AuthDependenci
     database: prismaAdapter(db, { provider: 'postgresql' }),
 
     // Better Auth's "account" model is AuthAccount in our schema; Prisma generates the IDs (UUIDv7).
-    account: { modelName: 'authAccount' },
+    // Someone who signed up with email and later uses "Continue with Google" for the same
+    // (Google-verified) address lands in the same account instead of getting a second one.
+    account: {
+      modelName: 'authAccount',
+      accountLinking: { enabled: true, trustedProviders: ['google'] },
+    },
     advanced: { database: { generateId: false } },
 
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
       requireEmailVerification: isProduction,
-      sendResetPassword: async ({ user, url }) =>
-        sendEmail({
-          to: user.email,
-          subject: 'Reset your FinTrack AI password',
-          text: `Hi ${user.name},\n\nReset your password here: ${url}\n\nIf you didn't ask for this, you can ignore this email.`,
-        }),
+      resetPasswordTokenExpiresIn: 60 * 60, // matches "the link works for one hour" in the email
+      sendResetPassword: ({ user, url }) => sendEmail(resetPasswordEmail(user.email, user.name, url)),
     },
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
-      sendVerificationEmail: async ({ user, url }) =>
-        sendEmail({
-          to: user.email,
-          subject: 'Verify your email for FinTrack AI',
-          text: `Hi ${user.name},\n\nConfirm your email address: ${url}`,
-        }),
+      sendVerificationEmail: ({ user, url }) => sendEmail(verificationEmail(user.email, user.name, url)),
     },
+    // Google sign-in turns on once both credentials are set. The redirect URI to register in
+    // Google Cloud is `${BETTER_AUTH_URL}/api/auth/callback/google`.
     socialProviders: googleConfigured
-      ? { google: { clientId: env.GOOGLE_CLIENT_ID ?? '', clientSecret: env.GOOGLE_CLIENT_SECRET ?? '' } }
+      ? {
+          google: {
+            clientId: env.GOOGLE_CLIENT_ID ?? '',
+            clientSecret: env.GOOGLE_CLIENT_SECRET ?? '',
+            prompt: 'select_account',
+          },
+        }
       : {},
 
     session: {

@@ -21,7 +21,7 @@ Requirements: Node.js 22+, a [Neon](https://neon.tech) database, and a Cloudflar
 ```bash
 cd backend
 npm install
-cp .dev.vars.example .dev.vars   # fill in your values
+cp .env.example .env             # fill in your values (each variable explains where to get it)
 npm run dev                      # Cloudflare Workers runtime, http://localhost:8787
 # or
 npm run dev:node                 # Node.js runtime
