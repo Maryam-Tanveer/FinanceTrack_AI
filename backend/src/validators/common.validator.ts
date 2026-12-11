@@ -29,6 +29,9 @@ export const DateTimeSchema = z.iso
   .datetime({ offset: true })
   .openapi({ example: '2026-12-11T14:30:00.000Z' });
 
+/** A calendar date without time, e.g. a goal's target date. */
+export const DateOnlySchema = z.iso.date().openapi({ example: '2027-06-30' });
+
 /** Query flags arrive as strings: "true" / "false". */
 export const BooleanQuerySchema = z
   .enum(['true', 'false'])

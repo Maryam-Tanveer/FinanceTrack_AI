@@ -3,7 +3,7 @@ import type { Db } from '../lib/prisma';
 import type { Transaction, TransactionSource, TransactionType } from '../types/domain.types';
 import { fromDbAmount, fromDbAmountOrNull, toDbAmount } from '../utils/money.util';
 
-const toTransaction = (row: TransactionRow): Transaction => ({
+export const toTransaction = (row: TransactionRow): Transaction => ({
   ...row,
   amount: fromDbAmount(row.amount),
   originalAmount: fromDbAmountOrNull(row.originalAmount),
@@ -27,9 +27,10 @@ export interface TransactionData {
   originalAmount: number | null;
   originalCurrency: string | null;
   exchangeRate: number | null;
+  recurringBillId: string | null;
 }
 
-const toRowData = (data: Partial<TransactionData>) => {
+export const toRowData = (data: Partial<TransactionData>) => {
   const { amount, originalAmount, ...rest } = data;
   return {
     ...rest,

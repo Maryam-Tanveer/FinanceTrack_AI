@@ -1,0 +1,31 @@
+import type { Db } from '../lib/prisma';
+import type { Reminder } from '../types/domain.types';
+
+export const listReminders = (
+  db: Db,
+  userId: string,
+  { includeSent }: { includeSent: boolean },
+): Promise<Reminder[]> =>
+  db.reminder.findMany({
+    where: { userId, ...(includeSent ? {} : { sentAt: null }) },
+    orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }],
+  });
+
+export const findReminder = (db: Db, userId: string, id: string): Promise<Reminder | null> =>
+  db.reminder.findFirst({ where: { id, userId } });
+
+export const createReminder = (
+  db: Db,
+  userId: string,
+  input: { text: string; dueAt: Date },
+): Promise<Reminder> => db.reminder.create({ data: { ...input, userId } });
+
+export const updateReminder = (
+  db: Db,
+  id: string,
+  input: { text?: string; dueAt?: Date; sentAt?: Date | null },
+): Promise<Reminder> => db.reminder.update({ where: { id }, data: input });
+
+export const deleteReminder = async (db: Db, id: string): Promise<void> => {
+  await db.reminder.delete({ where: { id } });
+};

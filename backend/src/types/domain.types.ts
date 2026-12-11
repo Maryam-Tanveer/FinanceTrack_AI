@@ -102,3 +102,60 @@ export type CurrencyAmounts = Record<string, number>;
 export interface PersonWithBalance extends Person {
   balances: CurrencyAmounts;
 }
+
+export const BILL_FREQUENCIES = ['WEEKLY', 'MONTHLY', 'YEARLY'] as const;
+export type BillFrequency = (typeof BILL_FREQUENCIES)[number];
+
+export interface Budget {
+  id: string;
+  userId: string;
+  /** One budget per expense category, per month, in the user's currency. */
+  categoryId: string;
+  /** Minor units per month. */
+  amount: number;
+  /** Warn when spending reaches this share of the budget (1–100). */
+  alertThresholdPct: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SavingsGoal {
+  id: string;
+  userId: string;
+  name: string;
+  targetAmount: number;
+  savedAmount: number;
+  /** Calendar date, YYYY-MM-DD. */
+  targetDate: string | null;
+  accountId: string | null;
+  achievedAt: Date | null;
+  archivedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface RecurringBill {
+  id: string;
+  userId: string;
+  name: string;
+  amount: number;
+  frequency: BillFrequency;
+  /** Start of the due day in the user's timezone. */
+  nextDueAt: Date;
+  remindDaysBefore: number;
+  autoLog: boolean;
+  accountId: string | null;
+  categoryId: string | null;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Reminder {
+  id: string;
+  userId: string;
+  text: string;
+  dueAt: Date;
+  sentAt: Date | null;
+  createdAt: Date;
+}
