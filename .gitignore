@@ -24,7 +24,7 @@ Thumbs.db
 config.bat
 
 # Generated code
-src/generated/
+**/src/generated/
 
 # Deploy tooling
 .vercel/
