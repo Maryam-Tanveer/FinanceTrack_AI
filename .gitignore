@@ -28,3 +28,7 @@ src/generated/
 
 # Deploy tooling
 .vercel/
+
+# Example env files are committed (they hold no secrets)
+!.dev.vars.example
+!.env.example

@@ -11,8 +11,8 @@
   },
   "scripts": {
     "dev": "wrangler dev",
-    "dev:node": "tsx watch --env-file-if-exists=.dev.vars src/server.ts",
-    "start:node": "tsx --env-file-if-exists=.dev.vars src/server.ts",
+    "dev:node": "tsx watch --env-file-if-exists=.env --env-file-if-exists=.dev.vars src/server.ts",
+    "start:node": "tsx --env-file-if-exists=.env --env-file-if-exists=.dev.vars src/server.ts",
     "deploy:cloudflare": "wrangler deploy",
     "build:cloudflare": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "tsc --noEmit",

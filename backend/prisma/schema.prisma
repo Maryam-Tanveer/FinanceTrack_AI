@@ -1,4 +1,14 @@
-// NOTE: this schema is rewritten in Phase 1 (multi-user, paisa amounts, timestamptz).
+// FinTrack AI database schema (Prisma 7, PostgreSQL on Neon).
+//
+// Conventions
+// - Every user-owned row has `userId` and is deleted with its user (account deletion).
+// - Money is stored as BigInt minor units (paisa): Rs 1,250.50 → 125050. The model layer converts to number.
+// - All timestamps are `timestamptz`. Display happens in the user's timezone.
+// - Balances are derived from transactions (opening balance + Σ transactions), never stored.
+// - IDs are time-ordered UUIDv7 strings.
+// - Relations between user-owned rows use `NoAction`, so rows can't be orphaned one by one,
+//   but deleting a user still cascades through everything in one statement.
+
 datasource db {
   provider = "postgresql"
 }
@@ -6,162 +16,731 @@ datasource db {
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
-  // Target runtime (workerd for Cloudflare, nodejs for Vercel) is set in Phase 1 with the deploy target.
+  // Target runtime (workerd for Cloudflare, nodejs for Vercel) is set with the deploy target.
 }
 
-model Account {
-  id        String    @id @default(uuid())
-  name      String    @unique
-  balance   Float     @default(0)
-  currency  String    @default("PKR")
-  type      String    @default("mobile_wallet")
-  updatedAt DateTime? @updatedAt
+// ─────────────────────────────────────────────────────────────────────────────
+// Auth (Better Auth core schema). Better Auth's "account" model is renamed to
+// AuthAccount so that "Account" can mean a money account.
+// ─────────────────────────────────────────────────────────────────────────────
 
+model User {
+  id            String   @id @default(uuid(7))
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions      Session[]
+  authAccounts  AuthAccount[]
+  settings      UserSettings?
+  aiProfile     AiProfile?
+  telegramLink  TelegramLink?
+  telegramCodes TelegramLinkCode[]
+
+  accounts          Account[]
+  categories        Category[]
+  transactions      Transaction[]
+  budgets           Budget[]
+  goals             SavingsGoal[]
+  recurringBills    RecurringBill[]
+  reminders         Reminder[]
+  persons           Person[]
+  conversationState ConversationState[]
+  auditLogs         AuditLog[]          @relation("AuditLogUser")
+
+  groupsCreated       Group[]
+  groupMemberships    GroupMember[]
+  groupInvitesCreated GroupInvite[]
+  groupExpensesAdded  GroupExpense[]
+  groupSettlements    GroupSettlement[]
+
+  kametisCreated       Kameti[]        @relation("KametiCreatedBy")
+  kametiMemberships    KametiMember[]
+  kametiInvitesCreated KametiInvite[]  @relation("KametiInviteCreatedBy")
+  kametiPayments       KametiPayment[] @relation("KametiPaymentRecordedBy")
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid(7))
+  userId    String
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model AuthAccount {
+  id                    String    @id @default(uuid(7))
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model Verification {
+  id         String   @id @default(uuid(7))
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+/// Better Auth rate-limit storage (serverless instances don't share memory).
+model RateLimit {
+  id          String @id @default(uuid(7))
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limits")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// User preferences
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ThemeMode {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+model UserSettings {
+  userId                String    @id
+  currency              String    @default("PKR")
+  timezone              String    @default("Asia/Karachi")
+  locale                String    @default("en")
+  themeMode             ThemeMode @default(SYSTEM)
+  /// Appearance preset keys (validated against the frontend preset list).
+  accentColor           String    @default("evergreen")
+  cornerStyle           String    @default("default")
+  emailDigest           Boolean   @default(true)
+  onboardingCompletedAt DateTime? @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+/// What the AI has learned about a user, used as context for parsing.
+model AiProfile {
+  userId             String   @id
+  preferredAccountId String?
+  frequentMerchants  String[]
+  notes              String[]
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_profiles")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Personal finance
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum AccountType {
+  CASH
+  BANK
+  MOBILE_WALLET
+  CARD
+  OTHER
+}
+
+/// A place where money lives: Cash, JazzCash, Meezan Bank, ...
+model Account {
+  id             String      @id @default(uuid(7))
+  userId         String
+  name           String
+  type           AccountType
+  /// Known provider key for the logo, e.g. "jazzcash", "meezan". Null for custom accounts.
+  institution    String?
+  currency       String      @default("PKR")
+  openingBalance BigInt      @default(0)
+  /// Only the last digits are ever stored, for display ("•••• 4821").
+  numberLast4    String?
+  sortOrder      Int         @default(0)
+  archivedAt     DateTime?   @db.Timestamptz(3)
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(3)
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions   Transaction[]   @relation("TransactionAccount")
+  transfersIn    Transaction[]   @relation("TransactionToAccount")
+  goals          SavingsGoal[]
+  recurringBills RecurringBill[]
+
+  @@unique([userId, name])
+  @@index([userId])
   @@map("accounts")
 }
 
-model Transaction {
-  id                 String   @id @default(uuid())
-  type               String
-  amount             Float
-  originalAmount     Float?
-  originalCurrency   String?
-  exchangeRate       Float?
-  currency           String   @default("PKR")
-  category           String
-  account            String
-  personId           String?
-  personName         String?
-  note               String?
-  rawText            String?
-  status             String   @default("confirmed")
-  timestamp          String
-  telegramMessageId  Int?
-  telegramUserId     String?
-  isVoiceNote        Boolean? @default(false)
-  voiceTranscription String?
-  isRecurring        Boolean? @default(false)
-  tags               String[]
-  createdAt          String?
+enum CategoryType {
+  EXPENSE
+  INCOME
+}
 
+/// Per-user categories, seeded with defaults at sign-up and fully editable.
+model Category {
+  id         String       @id @default(uuid(7))
+  userId     String
+  name       String
+  type       CategoryType
+  /// Lucide icon name, e.g. "utensils".
+  icon       String       @default("circle")
+  sortOrder  Int          @default(0)
+  archivedAt DateTime?    @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime     @updatedAt @db.Timestamptz(3)
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions   Transaction[]
+  budget         Budget?
+  recurringBills RecurringBill[]
+
+  @@unique([userId, type, name])
+  @@index([userId])
+  @@map("categories")
+}
+
+enum TransactionType {
+  EXPENSE
+  INCOME
+  /// Between two of the user's own accounts (accountId → toAccountId).
+  TRANSFER
+  /// I lent money to a person (money out, they owe me).
+  LEND
+  /// I borrowed money from a person (money in, I owe them).
+  BORROW
+  /// A person paid back what they owed me (money in).
+  DEBT_COLLECTED
+  /// I paid back what I owed a person (money out).
+  DEBT_REPAID
+}
+
+enum TransactionSource {
+  WEB
+  TELEGRAM
+  VOICE
+  RECEIPT
+  IMPORT
+  RECURRING
+}
+
+model Transaction {
+  id               String            @id @default(uuid(7))
+  userId           String
+  type             TransactionType
+  /// Always positive, in the account's currency (minor units). Direction comes from `type`.
+  amount           BigInt
+  currency         String            @default("PKR")
+  /// Set when the money was originally in another currency (e.g. a USD client payment).
+  originalAmount   BigInt?
+  originalCurrency String?
+  exchangeRate     Decimal?          @db.Decimal(18, 8)
+  accountId        String
+  toAccountId      String?
+  categoryId       String?
+  personId         String?
+  recurringBillId  String?
+  note             String?
+  tags             String[]
+  occurredAt       DateTime          @db.Timestamptz(3)
+  source           TransactionSource @default(WEB)
+  /// The user's original words, when entered by text, voice or receipt.
+  rawInput         String?
+  aiConfidence     Float?
+  /// Soft delete, so "Undo" can restore it.
+  deletedAt        DateTime?         @db.Timestamptz(3)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @db.Timestamptz(3)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account       Account        @relation("TransactionAccount", fields: [accountId], references: [id], onDelete: NoAction)
+  toAccount     Account?       @relation("TransactionToAccount", fields: [toAccountId], references: [id], onDelete: NoAction)
+  category      Category?      @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+  person        Person?        @relation(fields: [personId], references: [id], onDelete: NoAction)
+  recurringBill RecurringBill? @relation(fields: [recurringBillId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt])
+  @@index([userId, accountId])
+  @@index([userId, toAccountId])
+  @@index([userId, categoryId])
+  @@index([userId, personId])
   @@map("transactions")
 }
 
-model Person {
-  id         String   @id @default(uuid())
-  name       String   @unique
-  aliases    String[]
-  accounts   String[]
-  netBalance Float    @default(0)
-  notes      String?
-  createdAt  String?
-  updatedAt  String?
+/// Monthly spending limit for one expense category.
+model Budget {
+  id                String   @id @default(uuid(7))
+  userId            String
+  categoryId        String   @unique
+  amount            BigInt
+  alertThresholdPct Int      @default(80)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
 
-  @@map("persons")
-}
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: NoAction)
 
-model BudgetCap {
-  id                String  @id @default(uuid())
-  category          String  @unique
-  monthlyLimit      Float
-  alertThresholdPct Float   @default(80)
-  updatedAt         String?
-
+  @@index([userId])
   @@map("budgets")
 }
 
 model SavingsGoal {
-  id            String  @id @default(uuid())
-  title         String  @unique
-  targetAmount  Float
-  currentAmount Float   @default(0)
-  updatedAt     String?
-  createdAt     String?
+  id           String    @id @default(uuid(7))
+  userId       String
+  name         String
+  targetAmount BigInt
+  savedAmount  BigInt    @default(0)
+  targetDate   DateTime? @db.Date
+  /// Optional account the savings are kept in.
+  accountId    String?
+  achievedAt   DateTime? @db.Timestamptz(3)
+  archivedAt   DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
 
-  @@map("goals")
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account Account? @relation(fields: [accountId], references: [id], onDelete: NoAction)
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("savings_goals")
+}
+
+enum BillFrequency {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+/// Rent, utilities, subscriptions: reminded before they're due, optionally auto-logged.
+model RecurringBill {
+  id               String        @id @default(uuid(7))
+  userId           String
+  name             String
+  amount           BigInt
+  frequency        BillFrequency @default(MONTHLY)
+  nextDueAt        DateTime      @db.Timestamptz(3)
+  remindDaysBefore Int           @default(3)
+  autoLog          Boolean       @default(false)
+  accountId        String?
+  categoryId       String?
+  isActive         Boolean       @default(true)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account      Account?      @relation(fields: [accountId], references: [id], onDelete: NoAction)
+  category     Category?     @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+  transactions Transaction[]
+
+  @@index([userId, nextDueAt])
+  @@map("recurring_bills")
 }
 
 model Reminder {
-  id          String  @id @default(uuid())
-  text        String
-  chatId      String?
-  dueAt       String?
-  isTriggered Boolean @default(false)
-  createdAt   String?
+  id        String    @id @default(uuid(7))
+  userId    String
+  text      String
+  dueAt     DateTime  @db.Timestamptz(3)
+  sentAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, dueAt])
   @@map("reminders")
 }
 
-model GroupExpense {
-  id           String   @id @default(uuid())
-  billCode     String?
-  groupId      String?
-  groupTitle   String?
-  totalAmount  Float    @default(0)
-  paidBy       Json?
-  note         String?
-  participants Json?
-  timestamp    String?
-  createdAt    String?
+/// Someone the user lends to or borrows from. Their balance is derived from LEND/BORROW/DEBT_* transactions.
+model Person {
+  id         String    @id @default(uuid(7))
+  userId     String
+  name       String
+  /// Other spellings the AI should match ("Ali K", "Ali bhai").
+  aliases    String[]
+  phone      String?
+  note       String?
+  archivedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
 
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("persons")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Groups & bill splitting (Splitwise-style, shared between users)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum GroupRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum SplitMethod {
+  EQUAL
+  EXACT
+  PERCENTAGE
+  SHARES
+}
+
+model Group {
+  id             String    @id @default(uuid(7))
+  name           String
+  description    String?
+  currency       String    @default("PKR")
+  createdById    String
+  /// Set when the group is linked to a Telegram group chat.
+  telegramChatId String?   @unique
+  archivedAt     DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+
+  createdBy   User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  members     GroupMember[]
+  invites     GroupInvite[]
+  expenses    GroupExpense[]
+  settlements GroupSettlement[]
+  auditLogs   AuditLog[]
+
+  @@index([createdById])
+  @@map("groups")
+}
+
+/// A participant. `userId` is null for friends who haven't signed up yet; they can claim
+/// their place later through an invite link.
+model GroupMember {
+  id          String    @id @default(uuid(7))
+  groupId     String
+  userId      String?
+  displayName String
+  role        GroupRole @default(MEMBER)
+  joinedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  leftAt      DateTime? @db.Timestamptz(3)
+
+  group           Group               @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user            User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  expensesPaid    GroupExpense[]
+  shares          GroupExpenseShare[]
+  settlementsSent GroupSettlement[]   @relation("SettlementFrom")
+  settlementsRecv GroupSettlement[]   @relation("SettlementTo")
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+model GroupInvite {
+  id          String    @id @default(uuid(7))
+  groupId     String
+  code        String    @unique
+  createdById String
+  expiresAt   DateTime  @db.Timestamptz(3)
+  maxUses     Int?
+  useCount    Int       @default(0)
+  revokedAt   DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  group     Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy User  @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@map("group_invites")
+}
+
+model GroupExpense {
+  id             String            @id @default(uuid(7))
+  groupId        String
+  paidByMemberId String
+  createdById    String
+  description    String
+  amount         BigInt
+  splitMethod    SplitMethod       @default(EQUAL)
+  /// Short human code for Telegram ("B-7489").
+  billCode       String?
+  occurredAt     DateTime          @db.Timestamptz(3)
+  source         TransactionSource @default(WEB)
+  deletedAt      DateTime?         @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
+
+  group     Group               @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidBy    GroupMember         @relation(fields: [paidByMemberId], references: [id], onDelete: NoAction)
+  createdBy User                @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  shares    GroupExpenseShare[]
+
+  @@unique([groupId, billCode])
+  @@index([groupId, occurredAt])
   @@map("group_expenses")
 }
 
-model GroupAudit {
-  id                String  @id @default(uuid())
-  groupId           String?
-  groupTitle        String?
-  timestamp         String?
-  action            String
-  actor             Json?
-  expenseId         String?
-  details           Json?
-  rawTelegramText   String?
-  telegramMessageId Int?
-  evidenceHash      String?
-  createdAt         String?
+/// How much of one expense a member owes. Shares of an expense always add up to its amount.
+model GroupExpenseShare {
+  id        String @id @default(uuid(7))
+  expenseId String
+  memberId  String
+  amount    BigInt
 
-  @@map("group_audit_logs")
+  expense GroupExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  member  GroupMember  @relation(fields: [memberId], references: [id], onDelete: NoAction)
+
+  @@unique([expenseId, memberId])
+  @@index([memberId])
+  @@map("group_expense_shares")
 }
 
-model Kameti {
-  id            String  @id @default(uuid())
-  name          String  @unique
-  monthlyAmount Float
-  totalMonths   Int
-  currentMonth  Int     @default(1)
-  startDate     String?
-  status        String  @default("active")
-  members       Json?
-  createdAt     String?
+/// A payment between two members that settles debt ("Ali paid Usman Rs 2,000").
+model GroupSettlement {
+  id           String   @id @default(uuid(7))
+  groupId      String
+  fromMemberId String
+  toMemberId   String
+  amount       BigInt
+  note         String?
+  createdById  String
+  occurredAt   DateTime @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
 
+  group      Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  fromMember GroupMember @relation("SettlementFrom", fields: [fromMemberId], references: [id], onDelete: NoAction)
+  toMember   GroupMember @relation("SettlementTo", fields: [toMemberId], references: [id], onDelete: NoAction)
+  createdBy  User        @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([groupId, occurredAt])
+  @@map("group_settlements")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Kameti (rotating savings committee)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum KametiFrequency {
+  WEEKLY
+  MONTHLY
+}
+
+enum KametiStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum KametiRole {
+  ORGANIZER
+  MEMBER
+}
+
+/// Shared between users like a group: everyone in it sees the same rounds, payments and payouts.
+model Kameti {
+  id                 String          @id @default(uuid(7))
+  createdById        String
+  name               String
+  description        String?
+  currency           String          @default("PKR")
+  /// What each member pays per round.
+  contributionAmount BigInt
+  frequency          KametiFrequency @default(MONTHLY)
+  totalRounds        Int
+  currentRound       Int             @default(1)
+  startDate          DateTime        @db.Date
+  status             KametiStatus    @default(ACTIVE)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime        @updatedAt @db.Timestamptz(3)
+
+  createdBy User            @relation("KametiCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  members   KametiMember[]
+  invites   KametiInvite[]
+  payments  KametiPayment[]
+  auditLogs AuditLog[]
+
+  @@index([createdById])
   @@map("kametis")
 }
 
-model WhitelistEntry {
-  id        String  @id @default(uuid())
-  userId    String  @unique
-  username  String?
-  firstName String?
-  role      String  @default("member")
-  addedBy   String?
-  chatType  String  @default("personal")
-  createdAt String?
+/// A participant. `userId` is null for members who haven't signed up yet; they can claim
+/// their place later through an invite link.
+model KametiMember {
+  id               String     @id @default(uuid(7))
+  kametiId         String
+  userId           String?
+  displayName      String
+  role             KametiRole @default(MEMBER)
+  /// The round in which this member receives the pot.
+  payoutRound      Int
+  payoutReceivedAt DateTime?  @db.Timestamptz(3)
+  joinedAt         DateTime   @default(now()) @db.Timestamptz(3)
+  leftAt           DateTime?  @db.Timestamptz(3)
 
-  @@map("whitelist")
+  kameti   Kameti          @relation(fields: [kametiId], references: [id], onDelete: Cascade)
+  user     User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  payments KametiPayment[]
+
+  @@unique([kametiId, userId])
+  @@index([kametiId, payoutRound])
+  @@index([userId])
+  @@map("kameti_members")
 }
 
-model UserMemory {
-  id                     String  @id @default(uuid())
-  chatId                 String  @unique
-  preferredAccount       String?
-  frequentCounterparties Json?   @default("[]")
-  frequentCategories    Json?   @default("[]")
-  frequentMerchants      Json?   @default("[]")
-  customNotes            Json?   @default("[]")
-  updatedAt              String?
+model KametiInvite {
+  id          String    @id @default(uuid(7))
+  kametiId    String
+  code        String    @unique
+  createdById String
+  expiresAt   DateTime  @db.Timestamptz(3)
+  maxUses     Int?
+  useCount    Int       @default(0)
+  revokedAt   DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
 
-  @@map("user_memories")
+  kameti    Kameti @relation(fields: [kametiId], references: [id], onDelete: Cascade)
+  createdBy User   @relation("KametiInviteCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([kametiId])
+  @@map("kameti_invites")
 }
 
+/// One member's contribution for one round. A member can mark it paid; the organizer confirms it.
+model KametiPayment {
+  id           String    @id @default(uuid(7))
+  kametiId     String
+  memberId     String
+  round        Int
+  amount       BigInt
+  paidAt       DateTime  @db.Timestamptz(3)
+  note         String?
+  recordedById String
+  confirmedAt  DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
 
+  kameti     Kameti       @relation(fields: [kametiId], references: [id], onDelete: Cascade)
+  member     KametiMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  recordedBy User         @relation("KametiPaymentRecordedBy", fields: [recordedById], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, round])
+  @@index([kametiId, round])
+  @@map("kameti_payments")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Telegram (optional linked channel)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model TelegramLink {
+  id             String    @id @default(uuid(7))
+  userId         String    @unique
+  telegramUserId String    @unique
+  chatId         String
+  username       String?
+  firstName      String?
+  linkedAt       DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt     DateTime? @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_links")
+}
+
+/// One-time code behind `t.me/<bot>?start=<code>`. Only a hash of the code is stored.
+model TelegramLinkCode {
+  id        String    @id @default(uuid(7))
+  userId    String
+  codeHash  String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("telegram_link_codes")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// System
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Channel {
+  WEB
+  TELEGRAM
+}
+
+/// Short-lived multi-step state: a pending transaction awaiting "Confirm", a question
+/// waiting for a missing amount, recent chat turns. Expired rows are cleaned up by a job.
+model ConversationState {
+  id        String   @id @default(uuid(7))
+  userId    String
+  channel   Channel
+  key       String
+  data      Json
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channel, key])
+  @@index([expiresAt])
+  @@map("conversation_states")
+}
+
+/// Append-only history of important changes (who did what, when): personal, group and kameti.
+model AuditLog {
+  id         String   @id @default(uuid(7))
+  userId     String?
+  groupId    String?
+  kametiId   String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  user   User?   @relation("AuditLogUser", fields: [userId], references: [id], onDelete: Cascade)
+  group  Group?  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  kameti Kameti? @relation(fields: [kametiId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([groupId, createdAt])
+  @@index([kametiId, createdAt])
+  @@map("audit_logs")
+}

@@ -1,0 +1,20 @@
+# Copy to .dev.vars (or .env) for local development. Read by `wrangler dev`, `npm run dev:node`
+# and the Prisma CLI. Both files are git-ignored; never commit them.
+
+ENVIRONMENT=development
+
+# Neon Postgres connection string (use the Neon `dev` branch locally)
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+# Optional: Neon's direct (non-pooler) URL, used only for migrations
+DIRECT_DATABASE_URL=
+
+# Workers AI over REST — only needed when running on Node/Vercel.
+# Token needs the "Workers AI: Read" permission.
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_AI_API_TOKEN=
+
+# Telegram (optional channel)
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_SECRET_TOKEN=
+TELEGRAM_CHAT_ID=
+TELEGRAM_ALLOWED_USER_IDS=
