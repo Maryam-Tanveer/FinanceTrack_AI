@@ -2,14 +2,19 @@
 
 These rules apply to all code in this repo. Lint and format checks run before every commit and in CI.
 
-## Repository layout (npm workspaces)
+## Repository layout
 
 ```
-backend/   Cloudflare Worker: Hono REST API, Better Auth, Prisma, Telegram bot, cron jobs, Workers AI
-frontend/  React + Vite SPA, served by the same Worker as static assets
-shared/    zod schemas, types, money/date helpers used by both
-docs/      roadmap, design system, these conventions
+backend/   Hono REST API, Better Auth, Prisma, Telegram bot, cron jobs, Workers AI client
+frontend/  React + Vite SPA
+docs/      roadmap, design system, deployment, these conventions
 ```
+
+**`backend/` and `frontend/` are fully independent projects.** Each has its own `package.json`, lockfile, `tsconfig`, lint and format config, and is built and deployed on its own (see DEPLOYMENT.md).
+- **Never import across them**, not even types, and never import both from a common folder. There is no `shared/` package. ESLint blocks cross-imports.
+- **The only contract between them is HTTP**, described by the backend's **OpenAPI spec**. It is generated with `@hono/zod-openapi` and served at `/api/openapi.json`.
+- The frontend keeps its own copy of the spec and generates its typed API client from it (`npm run api:generate`). Both sides validate data with their own zod schemas.
+- Small pure helpers (e.g. money formatting) are written in each project where needed. That duplication is deliberate.
 
 ## Stack (pin exact versions at install; check compatibility of new majors first)
 
@@ -20,7 +25,7 @@ docs/      roadmap, design system, these conventions
 | Components | shadcn/ui as a base. We own and customize the code in `components/ui`. Custom components are built on Radix primitives. |
 | Routing | TanStack Router (file-based, type-safe search params) |
 | Server state | TanStack Query (all API data). No server data in global stores. |
-| Forms | react-hook-form + zod (schemas imported from `shared/`) |
+| Forms | react-hook-form + zod (schemas owned by the frontend) |
 | Tables | TanStack Table |
 | Toasts | Sonner |
 | Command palette / drawers | cmdk / vaul |
@@ -28,7 +33,7 @@ docs/      roadmap, design system, these conventions
 | Dates | date-fns + `@date-fns/tz` (always in the user's timezone) |
 | Motion | `motion`: subtle in the app, richer on the marketing site |
 | Auth | Better Auth (server in `backend/`, React client in `frontend/`) |
-| API | Hono, `@hono/zod-validator`, Hono RPC client for typed calls from web |
+| API | Hono + `@hono/zod-openapi` (validation and an OpenAPI spec). The frontend generates a typed client from the spec. |
 | DB | Neon Postgres + Prisma ORM 7 (`prisma-client` generator, `@prisma/adapter-neon`) + `prisma migrate` |
 | Tests | Vitest (+ `@cloudflare/vitest-pool-workers` for the API), Testing Library, Playwright (e2e, later) |
 | Tooling | ESLint (flat config, typescript-eslint, react-hooks, jsx-a11y), Prettier + `prettier-plugin-tailwindcss`, Husky + lint-staged |
@@ -56,7 +61,7 @@ config/            appearance presets, nav, feature flags
 - One component per file, and keep each file to roughly 150 lines or fewer. When a file grows past that, split it.
 - Props are typed explicitly. Prefer composition (`children`, slots) over long prop lists and boolean flags.
 - Variants go through `cva`. Merge classes with `cn()`. Never build class strings by concatenation.
-- Components render; they don't compute. Business logic lives in `lib.ts` or `shared/` as **pure functions**.
+- Components render; they don't compute. Business logic lives in `lib.ts` as **pure functions**.
 
 **Styling** (enforced; see DESIGN_SYSTEM.md)
 - Only semantic token utilities are allowed: `bg-primary`, `text-muted-foreground`, `border-border`.
@@ -128,7 +133,8 @@ backend/
 │   │   └── telegram/            bot.ts, commands/, callbacks/, telegram.client.ts
 │   ├── jobs/                    cron jobs: daily-digest.job.ts, reminders.job.ts
 │   ├── errors/                  AppError, NotFoundError, ForbiddenError, ValidationError
-│   ├── types/                   Hono context types, shared backend types
+│   ├── validators/              zod request/response schemas: transaction.validator.ts …
+│   ├── types/                   Hono context types, backend-wide types
 │   └── utils/                   pure helpers: money.util.ts, date.util.ts
 ├── tests/                       mirrors src/: services/, models/, routes/ (integration)
 ├── wrangler.toml
@@ -143,7 +149,7 @@ backend/
 ## Backend rules
 - **Prisma ORM only.** No raw SQL anywhere: no `$queryRaw`, `$executeRaw` or SQL strings. Aggregates use `aggregate` and `groupBy`, and schema changes go through `prisma migrate`. If something truly cannot be expressed in Prisma, the user decides on it, and it must be documented.
 - Each layer has one job. Controllers hold no business logic, services hold no HTTP or Prisma details, and models hold no business rules.
-- Every route validates params, query and body with zod schemas from `shared/`.
+- Every route validates params, query and body with zod schemas in `backend/src/validators/`, which also generate the OpenAPI spec.
 - Every model function takes `userId` and filters by it. `userId` always comes from the session, never from the request body.
 - Writes that touch more than one row run in one `prisma.$transaction`.
 - Errors are never swallowed. Throw a typed `AppError`; `error.middleware.ts` logs it and returns `{ error: { code, message } }`.
