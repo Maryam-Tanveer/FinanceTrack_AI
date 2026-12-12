@@ -26,6 +26,9 @@ import { Route as AppTransactionsRouteImport } from './routes/_app/transactions'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as AppGroupsIndexRouteImport } from './routes/_app/groups.index'
+import { Route as AppGroupsGroupIdRouteImport } from './routes/_app/groups.$groupId'
+import { Route as AppJoinCodeRouteImport } from './routes/_app/join.$code'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app/people.index'
 import { Route as AppPeoplePersonIdRouteImport } from './routes/_app/people.$personId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings.index'
@@ -119,6 +122,21 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRoute,
 } as any)
+const AppGroupsIndexRoute = AppGroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGroupsGroupIdRoute = AppGroupsGroupIdRouteImport.update({
+  id: '/groups/$groupId',
+  path: '/groups/$groupId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJoinCodeRoute = AppJoinCodeRouteImport.update({
+  id: '/join/$code',
+  path: '/join/$code',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
   id: '/people/',
   path: '/people/',
@@ -182,6 +200,8 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/groups/$groupId': typeof AppGroupsGroupIdRoute
+  '/join/$code': typeof AppJoinCodeRoute
   '/people/$personId': typeof AppPeoplePersonIdRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/data': typeof AppSettingsDataRoute
@@ -189,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/settings/preferences': typeof AppSettingsPreferencesRoute
   '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/telegram': typeof AppSettingsTelegramRoute
+  '/groups/': typeof AppGroupsIndexRoute
   '/people/': typeof AppPeopleIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
 }
@@ -207,6 +228,8 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/groups/$groupId': typeof AppGroupsGroupIdRoute
+  '/join/$code': typeof AppJoinCodeRoute
   '/people/$personId': typeof AppPeoplePersonIdRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/data': typeof AppSettingsDataRoute
@@ -214,6 +237,7 @@ export interface FileRoutesByTo {
   '/settings/preferences': typeof AppSettingsPreferencesRoute
   '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/telegram': typeof AppSettingsTelegramRoute
+  '/groups': typeof AppGroupsIndexRoute
   '/people': typeof AppPeopleIndexRoute
   '/settings': typeof AppSettingsIndexRoute
 }
@@ -236,6 +260,8 @@ export interface FileRoutesById {
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
+  '/_app/groups/$groupId': typeof AppGroupsGroupIdRoute
+  '/_app/join/$code': typeof AppJoinCodeRoute
   '/_app/people/$personId': typeof AppPeoplePersonIdRoute
   '/_app/settings/categories': typeof AppSettingsCategoriesRoute
   '/_app/settings/data': typeof AppSettingsDataRoute
@@ -243,6 +269,7 @@ export interface FileRoutesById {
   '/_app/settings/preferences': typeof AppSettingsPreferencesRoute
   '/_app/settings/profile': typeof AppSettingsProfileRoute
   '/_app/settings/telegram': typeof AppSettingsTelegramRoute
+  '/_app/groups/': typeof AppGroupsIndexRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
 }
@@ -264,6 +291,8 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
+    | '/groups/$groupId'
+    | '/join/$code'
     | '/people/$personId'
     | '/settings/categories'
     | '/settings/data'
@@ -271,6 +300,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/settings/telegram'
+    | '/groups/'
     | '/people/'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
@@ -289,6 +319,8 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
+    | '/groups/$groupId'
+    | '/join/$code'
     | '/people/$personId'
     | '/settings/categories'
     | '/settings/data'
@@ -296,6 +328,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/settings/telegram'
+    | '/groups'
     | '/people'
     | '/settings'
   id:
@@ -317,6 +350,8 @@ export interface FileRouteTypes {
     | '/_auth/forgot-password'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/_app/groups/$groupId'
+    | '/_app/join/$code'
     | '/_app/people/$personId'
     | '/_app/settings/categories'
     | '/_app/settings/data'
@@ -324,6 +359,7 @@ export interface FileRouteTypes {
     | '/_app/settings/preferences'
     | '/_app/settings/profile'
     | '/_app/settings/telegram'
+    | '/_app/groups/'
     | '/_app/people/'
     | '/_app/settings/'
   fileRoutesById: FileRoutesById
@@ -458,6 +494,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_app/groups/': {
+      id: '/_app/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof AppGroupsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/groups/$groupId': {
+      id: '/_app/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/groups/$groupId'
+      preLoaderRoute: typeof AppGroupsGroupIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/join/$code': {
+      id: '/_app/join/$code'
+      path: '/join/$code'
+      fullPath: '/join/$code'
+      preLoaderRoute: typeof AppJoinCodeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/people/': {
       id: '/_app/people/'
       path: '/people'
@@ -557,7 +614,10 @@ interface AppRouteChildren {
   AppImportRoute: typeof AppImportRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppTransactionsRoute: typeof AppTransactionsRoute
+  AppGroupsGroupIdRoute: typeof AppGroupsGroupIdRoute
+  AppJoinCodeRoute: typeof AppJoinCodeRoute
   AppPeoplePersonIdRoute: typeof AppPeoplePersonIdRoute
+  AppGroupsIndexRoute: typeof AppGroupsIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
 }
 
@@ -570,7 +630,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppImportRoute: AppImportRoute,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppTransactionsRoute: AppTransactionsRoute,
+  AppGroupsGroupIdRoute: AppGroupsGroupIdRoute,
+  AppJoinCodeRoute: AppJoinCodeRoute,
   AppPeoplePersonIdRoute: AppPeoplePersonIdRoute,
+  AppGroupsIndexRoute: AppGroupsIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
 }
 

@@ -23,8 +23,12 @@ function SignUpPage() {
         </>
       }
     >
-      <GoogleButton redirectTo="/onboarding" />
-      <SignUpForm />
+      <GoogleButton
+        redirectTo={
+          search.redirect ? `/onboarding?redirect=${encodeURIComponent(search.redirect)}` : '/onboarding'
+        }
+      />
+      <SignUpForm redirectTo={search.redirect} />
     </AuthShell>
   );
 }

@@ -13,7 +13,8 @@ import { authClient } from '@/lib/auth-client';
 import { appUrl, authErrorMessage, MIN_PASSWORD_LENGTH, signUpSchema, type SignUpValues } from '../lib';
 import { refreshSession } from '../queries';
 
-export const SignUpForm = () => {
+/** `redirectTo`: where to continue after onboarding, e.g. the invite link that led here. */
+export const SignUpForm = ({ redirectTo }: { redirectTo?: string }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export const SignUpForm = () => {
       return;
     }
     await refreshSession(queryClient);
-    await navigate({ to: '/onboarding' });
+    await navigate({ to: '/onboarding', search: { redirect: redirectTo } });
   };
 
   return (

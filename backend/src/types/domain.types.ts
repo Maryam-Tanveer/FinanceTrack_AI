@@ -161,3 +161,76 @@ export interface Reminder {
   sentAt: Date | null;
   createdAt: Date;
 }
+
+// ── Groups (shared between users) ───────────────────────────────────────────
+
+export const GROUP_ROLES = ['OWNER', 'ADMIN', 'MEMBER'] as const;
+export type GroupRole = (typeof GROUP_ROLES)[number];
+
+export const SPLIT_METHODS = ['EQUAL', 'EXACT', 'PERCENTAGE', 'SHARES'] as const;
+export type SplitMethod = (typeof SPLIT_METHODS)[number];
+
+export interface Group {
+  id: string;
+  name: string;
+  description: string | null;
+  currency: string;
+  createdById: string | null;
+  archivedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** A place in a group: a signed-up user, or just a name until someone claims it with an invite. */
+export interface GroupMember {
+  id: string;
+  groupId: string;
+  userId: string | null;
+  displayName: string;
+  role: GroupRole;
+  joinedAt: Date;
+  /** Set when they left or were removed; their past expenses keep their name. */
+  leftAt: Date | null;
+}
+
+export interface GroupExpenseShare {
+  memberId: string;
+  amount: number;
+  /** What was entered: EXACT minor units, PERCENTAGE hundredths of a percent, SHARES a count; null for EQUAL. */
+  value: number | null;
+}
+
+export interface GroupExpense {
+  id: string;
+  groupId: string;
+  paidByMemberId: string;
+  createdById: string | null;
+  description: string;
+  amount: number;
+  splitMethod: SplitMethod;
+  occurredAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+  shares: GroupExpenseShare[];
+}
+
+export interface GroupSettlement {
+  id: string;
+  groupId: string;
+  fromMemberId: string;
+  toMemberId: string;
+  amount: number;
+  note: string | null;
+  createdById: string | null;
+  occurredAt: Date;
+  createdAt: Date;
+}
+
+export interface GroupInvite {
+  id: string;
+  groupId: string;
+  code: string;
+  expiresAt: Date;
+  revokedAt: Date | null;
+  createdAt: Date;
+}
