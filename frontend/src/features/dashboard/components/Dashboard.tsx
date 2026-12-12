@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import { Segmented } from '@/components/ui/segmented';
 import { useMe } from '@/features/auth/api';
+import { UpcomingBillsCard } from '@/features/bills/components/UpcomingBillsCard';
 import { PERIOD_OPTIONS, type DashboardPeriod } from '../lib';
 import { AccountsCard } from './AccountsCard';
 import { CashflowCard } from './CashflowCard';
@@ -38,8 +39,9 @@ export const Dashboard = () => {
           <div className="lg:col-span-3">
             <RecentTransactions timezone={timezone} />
           </div>
-          <div className="lg:col-span-2">
+          <div className="grid content-start gap-4 lg:col-span-2">
             <AccountsCard />
+            <UpcomingBillsCard currency={currency} timezone={timezone} />
           </div>
         </div>
       </div>

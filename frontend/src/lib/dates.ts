@@ -58,3 +58,17 @@ export const formatBucketLong = (
   if (interval === 'week') return `Week of ${format(date, 'd MMM')}`;
   return format(date, 'EEE d MMM');
 };
+
+/** A calendar date ("2027-01-05") as "5 Jan", or "5 Jan 2028" outside the current year. */
+export const formatCalendarDate = (date: string, timezone: string, now: Date = new Date()): string => {
+  const [year = 1970, month = 1, day = 1] = date.split('-').map(Number);
+  const thisYear = new TZDate(now.getTime(), timezone).getFullYear();
+  const value = new Date(year, month - 1, day);
+  return format(value, year === thisYear ? 'd MMM' : 'd MMM yyyy');
+};
+
+/** A calendar date as "Jun 2027". */
+export const formatCalendarMonth = (date: string): string => {
+  const [year = 1970, month = 1] = date.split('-').map(Number);
+  return format(new Date(year, month - 1, 1), 'MMM yyyy');
+};
