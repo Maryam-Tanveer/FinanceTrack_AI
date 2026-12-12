@@ -72,6 +72,7 @@ config/            appearance presets, nav, feature flags
 **Functional style**
 - Use pure functions and immutable data: `map`, `filter` and `reduce` instead of mutation, and `const` by default.
 - Side effects (fetching, storage, toasts) stay at the edges: hooks, mutations, route loaders.
+- In forms and dialogs, `await mutation.mutateAsync(...)` and then toast or close. Callbacks passed to `mutate(..., { onSuccess })` are dropped if the component unmounts first, for example when a refetch re-renders the page under an open dialog.
 - Derive state instead of syncing it. No `useEffect` to copy props into state.
 - Model errors explicitly. On the API, return typed error results and map them to HTTP errors in one place.
 

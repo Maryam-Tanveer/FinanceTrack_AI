@@ -3,13 +3,14 @@ import { Money } from '@/components/Money';
 import { CategoryIcon } from '@/features/categories/CategoryIcon';
 import type { Schemas } from '@/lib/api-types';
 import { formatDay } from '@/lib/dates';
-import { amountTone, signedAmount, TYPE_LABELS, type Transaction } from '../lib';
+import { amountTone, signedAmount, transactionTitle, type Transaction } from '../lib';
 import { TransactionActions } from './TransactionActions';
 
 interface TransactionTableProps {
   transactions: Transaction[];
   accountsById: Map<string, Schemas['Account']>;
   categoriesById: Map<string, Schemas['Category']>;
+  personsById?: Map<string, Schemas['Person']>;
   timezone: string;
   onEdit: (transaction: Transaction) => void;
   onDelete: (transaction: Transaction) => void;
@@ -23,6 +24,7 @@ export const TransactionTable = ({
   transactions,
   accountsById,
   categoriesById,
+  personsById,
   timezone,
   onEdit,
   onDelete,
@@ -58,6 +60,7 @@ export const TransactionTable = ({
           ? accountsById.get(transaction.toAccountId)?.name
           : undefined;
         const isTransfer = transaction.type === 'TRANSFER';
+        const person = transaction.personId ? personsById?.get(transaction.personId)?.name : undefined;
         return (
           <tr key={transaction.id} className="group hover:bg-muted/40">
             <td className="px-5 py-2.5 whitespace-nowrap text-muted-foreground">
@@ -80,7 +83,7 @@ export const TransactionTable = ({
                 ) : (
                   <CategoryIcon icon={category?.icon} />
                 )}
-                {isTransfer ? 'Transfer' : (category?.name ?? TYPE_LABELS[transaction.type])}
+                {transactionTitle(transaction, { category: category?.name, person })}
               </span>
             </td>
             <td className="px-3 py-2.5 whitespace-nowrap text-muted-foreground">

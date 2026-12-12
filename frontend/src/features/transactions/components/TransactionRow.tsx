@@ -4,13 +4,14 @@ import { cn } from '@/lib/cn';
 import { CategoryIcon } from '@/features/categories/CategoryIcon';
 import type { Schemas } from '@/lib/api-types';
 import { formatDay } from '@/lib/dates';
-import { amountTone, signedAmount, TYPE_LABELS, type Transaction } from '../lib';
+import { amountTone, signedAmount, transactionTitle, type Transaction } from '../lib';
 
 interface TransactionRowProps {
   transaction: Transaction;
   category?: Schemas['Category'];
   accountName?: string;
   toAccountName?: string;
+  personName?: string;
   timezone: string;
   onSelect?: () => void;
 }
@@ -21,12 +22,13 @@ export const TransactionRow = ({
   category,
   accountName,
   toAccountName,
+  personName,
   timezone,
   onSelect,
 }: TransactionRowProps) => {
   const isTransfer = transaction.type === 'TRANSFER';
   const title =
-    transaction.note || (isTransfer ? 'Transfer' : (category?.name ?? TYPE_LABELS[transaction.type]));
+    transaction.note || transactionTitle(transaction, { category: category?.name, person: personName });
   const where = isTransfer ? `${accountName ?? 'Account'} → ${toAccountName ?? 'Account'}` : accountName;
   const content = (
     <>

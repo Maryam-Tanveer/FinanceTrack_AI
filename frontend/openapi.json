@@ -140,6 +140,12 @@
           "emailDigest": {
             "type": "boolean"
           },
+          "raastId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "onboardingCompletedAt": {
             "type": [
               "string",
@@ -157,6 +163,7 @@
           "accentColor",
           "cornerStyle",
           "emailDigest",
+          "raastId",
           "onboardingCompletedAt"
         ]
       },
@@ -264,6 +271,15 @@
           },
           "emailDigest": {
             "type": "boolean"
+          },
+          "raastId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "example": "0300 1234567",
+            "description": "A mobile number or IBAN; spaces and dashes are removed. null clears it."
           },
           "onboardingCompleted": {
             "type": "boolean",

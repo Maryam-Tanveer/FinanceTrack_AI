@@ -4,12 +4,13 @@ import {
   LayoutDashboard,
   PiggyBank,
   Target,
+  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
-  to: '/dashboard' | '/transactions' | '/accounts' | '/budgets' | '/goals' | '/bills';
+  to: '/dashboard' | '/transactions' | '/accounts' | '/budgets' | '/goals' | '/bills' | '/people';
   label: string;
   icon: LucideIcon;
   /** Shown on the phone tab bar; the rest sit under "More". */
@@ -24,4 +25,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/budgets', label: 'Budgets', icon: PiggyBank, onTabBar: true },
   { to: '/goals', label: 'Goals', icon: Target, onTabBar: false },
   { to: '/bills', label: 'Bills', icon: CalendarClock, onTabBar: false },
+  { to: '/people', label: 'People', icon: Users, onTabBar: false },
 ];

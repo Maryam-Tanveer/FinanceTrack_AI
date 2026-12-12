@@ -153,6 +153,8 @@ model UserSettings {
   accentColor           String    @default("evergreen")
   cornerStyle           String    @default("default")
   emailDigest           Boolean   @default(true)
+  /// The user's own Raast ID (mobile number or IBAN), shared when asking someone to pay them back.
+  raastId               String?
   onboardingCompletedAt DateTime? @db.Timestamptz(3)
   createdAt             DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt             DateTime  @updatedAt @db.Timestamptz(3)

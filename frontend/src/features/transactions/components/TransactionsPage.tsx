@@ -12,6 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useAccounts } from '@/features/accounts/api';
 import { useMe } from '@/features/auth/api';
 import { useCategories } from '@/features/categories/api';
+import { usePersons } from '@/features/persons/api';
 import { useIsMobile } from '@/hooks/use-media-query';
 import { byId } from '@/lib/collections';
 import { cn } from '@/lib/cn';
@@ -34,6 +35,7 @@ export const TransactionsPage = () => {
   const deleteWithUndo = useDeleteTransactionWithUndo();
   const accounts = useAccounts(true);
   const categories = useCategories();
+  const persons = usePersons();
   const { timezone } = me.settings;
 
   const transactions = useInfiniteQuery(
@@ -48,6 +50,7 @@ export const TransactionsPage = () => {
   const rows = transactions.data?.pages.flatMap((page) => page.data) ?? [];
   const accountsById = byId(accounts.data?.data ?? []);
   const categoriesById = byId(categories.data ?? []);
+  const personsById = byId(persons.data?.data ?? []);
 
   const handleFilterChange = useCallback(
     (changes: Partial<TransactionSearch>) =>
@@ -117,6 +120,9 @@ export const TransactionsPage = () => {
                     toAccountName={
                       transaction.toAccountId ? accountsById.get(transaction.toAccountId)?.name : undefined
                     }
+                    personName={
+                      transaction.personId ? personsById.get(transaction.personId)?.name : undefined
+                    }
                     timezone={timezone}
                     onSelect={() => transactionDialog.open({ transaction })}
                   />
@@ -128,6 +134,7 @@ export const TransactionsPage = () => {
               transactions={rows}
               accountsById={accountsById}
               categoriesById={categoriesById}
+              personsById={personsById}
               timezone={timezone}
               onEdit={(transaction) => transactionDialog.open({ transaction })}
               onDelete={(transaction) => deleteWithUndo(transaction.id)}

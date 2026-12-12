@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { personKeys, personsQueryOptions } from '@/features/persons/queries';
+import { personsQueryOptions } from '@/features/persons/queries';
 import { invalidateMoney } from '@/features/transactions/api';
 import { api, unwrap } from '@/lib/api';
 import { newPeopleIn, toCreateBody, type DraftRow, type ParseResult, type QuickAddSource } from './lib';
@@ -62,9 +62,11 @@ export const useSaveDrafts = () => {
         const newPersonIds = new Map<string, string>();
         const names = newPeopleIn(rows);
         // Someone may already exist, e.g. added by an earlier attempt that failed later on.
-        const people = names.length ? await queryClient.fetchQuery(personsQueryOptions) : [];
+        const people = names.length ? (await queryClient.fetchQuery(personsQueryOptions)).data : [];
         for (const name of names) {
-          const existing = people.find((person) => person.name.toLowerCase() === name.toLowerCase());
+          const existing = people.find(
+            (person) => !person.archivedAt && person.name.toLowerCase() === name.toLowerCase(),
+          );
           const id = existing?.id ?? (await unwrap(api.POST('/persons', { body: { name } }))).data.id;
           newPersonIds.set(name.toLowerCase(), id);
         }
@@ -79,10 +81,6 @@ export const useSaveDrafts = () => {
         return { saved, error };
       }
     },
-    onSettled: () =>
-      Promise.all([
-        invalidateMoney(queryClient),
-        queryClient.invalidateQueries({ queryKey: personKeys.all }),
-      ]),
+    onSettled: () => invalidateMoney(queryClient),
   });
 };
