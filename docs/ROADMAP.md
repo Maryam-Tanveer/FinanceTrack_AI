@@ -75,7 +75,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - Budgets: monthly limit per expense category, a month switcher kept in the URL, total spent against all budgets, riskiest first, warning at a chosen percentage and "over budget" in words. Spending refreshes after any transaction change
   - Goals: progress cards with a plan ("Save Rs 40,000 a month to reach it by Jun 2027"), add or take out money, reached goals marked, archive and delete
   - Bills: monthly cost, due-soon and overdue counts, "Due in 3 days" / "2 days overdue", one-step Pay (logs the expense in the bill's category and moves the due date), pause and resume, delete (logged payments are kept). The dashboard shows upcoming bills
-  - Automatic bill logging and reminder messages wait for the daily job in Phase 4, so the form doesn't offer them yet
+  - Automatic logging and reminders run in the scheduled job (Phase 4)
 - [x] People: lend/borrow ledger, settle up, payment requests
   - List with what is owed each way, open balances first; each person has a page with the balance in words ("Ali owes you Rs 5,000"), Lent / Borrowed / Settle up buttons and the full history. Entries are edited from there or from Transactions, which now name the person ("Lent to Ali")
   - Request: a ready reminder message with the user's Raast ID (mobile number or IBAN, saved in settings as `raastId`), to copy or send on WhatsApp (opens the person's chat when their phone is known)
@@ -95,7 +95,13 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - `/settings` with six sections: Profile (name, sign-in methods, change password, sign out other devices), Preferences (currency, timezone, theme, accent, corners, Raast ID), Categories (add, rename, icon, archive, delete when unused), Telegram (one-time link, waits for Start, disconnect), Notifications (weekly summary and reminder emails, saved as `emailDigest` and `emailReminders`), Data and account
   - Backup: `GET /api/me/export` downloads everything the user stored as one JSON file (amounts in paisa, dates in UTC)
   - Deleting an account uses Better Auth's `delete-user`: the password for password accounts, a sign-in within the last day for Google-only ones. The database cascades from the user row, so nothing is left behind; the isolation e2e suite checks it
-- [ ] Email digests through the Cloudflare cron
+- [x] Scheduled job: automatic bills, reminders and the weekly summary
+  - One idempotent job (`services/job.service.ts`), every 15 minutes: Cloudflare's cron trigger runs it, and elsewhere a scheduler calls `GET /api/jobs/run` with `Authorization: Bearer $CRON_SECRET` (Vercel Cron sends exactly that)
+  - Automatic bills are logged from 08:00 on the due day in the user's timezone (source `RECURRING`, dated noon), missed periods are caught up, and the user gets a message. A bill that can't be logged (archived account) is switched to manual and the user is told
+  - Bill reminders go out once per due date, on the morning `remindDaysBefore` days ahead; moving the due date resets them. Personal reminders go out when due
+  - Monday from 08:00 local time: the weekly summary email (last week in and out, where it went, budgets at their alert level, bills due this week). Quiet weeks get none
+  - Reminders go by email (Settings → Notifications) and to Telegram when linked; email in production only goes to verified addresses. A thing is marked done before its message is sent, so a message can be lost but is never sent twice
+  - Also clears expired chat state, Telegram link codes and verification tokens
 
 ### Phase 5: Launch
 - [ ] Marketing site: real screenshots, demo clips, scroll animations, features, perks, FAQ

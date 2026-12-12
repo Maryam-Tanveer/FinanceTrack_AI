@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { resolveAiRunner } from '../lib/ai';
-import { DEFAULT_AI_DAILY_LIMIT } from './constants';
+import { DEFAULT_AI_DAILY_LIMIT, DEFAULT_FRONTEND_URL } from './constants';
 import type { AppBindings } from '../types/app.types';
 
 /**
@@ -34,6 +34,12 @@ export const envSchema = z.object({
   /** AI requests per user per day; past it, parsing uses the rules parser. */
   AI_DAILY_LIMIT: z.string().regex(/^\d+$/).optional(),
 
+  /**
+   * Scheduled jobs (bills, reminders, weekly summaries). Cloudflare runs them by itself; anywhere
+   * else something calls `/api/jobs/run` with `Authorization: Bearer <CRON_SECRET>`.
+   */
+  CRON_SECRET: z.string().min(16).optional(),
+
   // Telegram (optional channel)
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_BOT_USERNAME: z.string().optional(),
@@ -63,3 +69,7 @@ export const aiDailyLimit = (env: Pick<AppBindings, 'AI_DAILY_LIMIT'>): number =
   const value = Number(env.AI_DAILY_LIMIT);
   return env.AI_DAILY_LIMIT && Number.isInteger(value) && value >= 0 ? value : DEFAULT_AI_DAILY_LIMIT;
 };
+
+/** The web app's address for links in emails and messages: the first FRONTEND_URL origin. */
+export const webAppUrl = (env: Pick<AppBindings, 'FRONTEND_URL'>): string =>
+  (env.FRONTEND_URL?.split(',')[0]?.trim() || DEFAULT_FRONTEND_URL).replace(/\/$/, '');

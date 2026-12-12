@@ -11,6 +11,7 @@ export const presentSettings = ({
   userId: _userId,
   createdAt: _createdAt,
   updatedAt: _updatedAt,
+  lastDigestAt: _lastDigestAt,
   ...settings
 }: UserSettingsRecord) => ({
   ...settings,

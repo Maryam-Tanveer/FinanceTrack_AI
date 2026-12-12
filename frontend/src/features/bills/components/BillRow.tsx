@@ -29,7 +29,10 @@ export const BillRow = ({ bill, currency, timezone, onPay, onEdit }: BillRowProp
     </div>
     <div className="text-right">
       <Money amount={bill.amount} currency={currency} className="text-sm font-medium" />
-      <p className="text-xs text-muted-foreground">{frequencyLabel(bill)}</p>
+      <p className="text-xs text-muted-foreground">
+        {frequencyLabel(bill)}
+        {bill.autoLog ? ', automatic' : ''}
+      </p>
     </div>
     <div className="flex gap-1">
       {bill.isActive ? (

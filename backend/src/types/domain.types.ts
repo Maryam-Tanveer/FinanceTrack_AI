@@ -147,6 +147,8 @@ export interface RecurringBill {
   accountId: string | null;
   categoryId: string | null;
   isActive: boolean;
+  /** When the reminder for the current due date went out; null until then. */
+  reminderSentAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -10,7 +10,7 @@
 | Env vars | wrangler vars and secrets | `process.env` → `createNodeBindings()` in `config/env.config.ts` |
 | Workers AI | Native `AI` binding (`wrangler.toml`) | REST API: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_API_TOKEN` (`lib/ai.ts`) |
 | Database | Prisma + Neon adapter, `workerd` client build | Prisma + Neon adapter, `nodejs` client build |
-| Scheduled jobs | Cron triggers in `wrangler.toml` | Vercel Cron calling a protected `/api/jobs/*` endpoint (Phase 4) |
+| Scheduled jobs | Cron trigger in `wrangler.toml` (every 15 minutes) | Vercel Cron or any pinger calling `GET /api/jobs/run` with `Authorization: Bearer $CRON_SECRET` |
 
 App code only ever uses the `AiRunner` interface and `c.env`. Platform details exist only in the entry files and `lib/ai.ts`.
 

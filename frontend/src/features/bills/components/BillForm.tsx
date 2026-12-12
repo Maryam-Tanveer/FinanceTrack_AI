@@ -1,9 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useId } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { MoneyInput } from '@/components/MoneyInput';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -34,13 +36,14 @@ interface BillFormProps {
 }
 
 export const BillForm = ({ bill, accounts, categories, currency, today, onDone }: BillFormProps) => {
+  const autoLogId = useId();
   const createBill = useCreateBill();
   const updateBill = useUpdateBill();
   const deleteBill = useDeleteBill();
   const expenseCategories = categories.filter(
     (category) => category.type === 'EXPENSE' && !category.archivedAt,
   );
-  const { register, handleSubmit, formState } = useForm<BillFormInput, unknown, BillFormOutput>({
+  const { register, handleSubmit, formState, control } = useForm<BillFormInput, unknown, BillFormOutput>({
     resolver: zodResolver(billFormSchema),
     defaultValues: {
       ...billFormDefaults(bill, today),
@@ -56,8 +59,7 @@ export const BillForm = ({ bill, accounts, categories, currency, today, onDone }
         await updateBill.mutateAsync({ id: bill.id, body: values });
         toast.success('Bill updated');
       } else {
-        // Automatic logging needs the daily job from Phase 4, so bills are paid by hand for now.
-        await createBill.mutateAsync({ ...values, autoLog: false });
+        await createBill.mutateAsync(values);
         toast.success(`${values.name} added`);
       }
       onDone();
@@ -116,7 +118,7 @@ export const BillForm = ({ bill, accounts, categories, currency, today, onDone }
         <Field label="Next due" error={errors.nextDueOn?.message}>
           {(control) => <Input {...control} type="date" {...register('nextDueOn')} />}
         </Field>
-        <Field label="Show as due soon">
+        <Field label="Remind me">
           {(control) => (
             <NativeSelect {...control} {...register('remindDaysBefore')}>
               {REMIND_OPTIONS.map((days) => (
@@ -127,7 +129,7 @@ export const BillForm = ({ bill, accounts, categories, currency, today, onDone }
             </NativeSelect>
           )}
         </Field>
-        <Field label="Usually paid from">
+        <Field label="Usually paid from" error={errors.accountId?.message}>
           {(control) => (
             <NativeSelect {...control} {...register('accountId')}>
               <option value="">Ask each time</option>
@@ -152,6 +154,30 @@ export const BillForm = ({ bill, accounts, categories, currency, today, onDone }
           )}
         </Field>
       </div>
+      <Controller
+        control={control}
+        name="autoLog"
+        render={({ field }) => (
+          <div className="flex items-start gap-3 rounded-md border p-3">
+            <Checkbox
+              id={autoLogId}
+              checked={field.value}
+              onCheckedChange={(checked) => field.onChange(checked === true)}
+              aria-describedby={`${autoLogId}-hint`}
+              className="mt-0.5"
+            />
+            <div className="grid gap-0.5">
+              <label htmlFor={autoLogId} className="text-sm font-medium">
+                Log it automatically
+              </label>
+              <p id={`${autoLogId}-hint`} className="text-xs text-muted-foreground">
+                On the morning it is due, from the account above. You get a message when it is logged, and can
+                still edit or delete it.
+              </p>
+            </div>
+          </div>
+        )}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         {bill ? (
           <div className="flex gap-1">

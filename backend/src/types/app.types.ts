@@ -23,6 +23,7 @@ export interface AppBindings {
   SMTP_USER?: string;
   SMTP_PASSWORD?: string;
   EMAIL_FROM?: string;
+  CRON_SECRET?: string;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_BOT_USERNAME?: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
