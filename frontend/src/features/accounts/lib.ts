@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { parseMoneyInput, toAmountInput } from '@/lib/money';
 import type { Schemas } from '@/lib/api-types';
 
 export type AccountType = Schemas['Account']['type'];
@@ -31,3 +33,37 @@ export const withoutExisting = <T extends { name: string }>(
   const taken = new Set(existing.map((account) => normalizeName(account.name)));
   return drafts.filter((draft) => !taken.has(normalizeName(draft.name)));
 };
+
+export const accountFormSchema = z.object({
+  name: z.string().trim().min(1, 'Name the account.').max(50, 'Use 50 characters or fewer.'),
+  type: z.enum(['CASH', 'BANK', 'MOBILE_WALLET', 'CARD', 'OTHER']),
+  openingBalance: z.string().transform((value, context) => {
+    if (value.trim() === '') return 0;
+    const minor = parseMoneyInput(value);
+    if (minor === null) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Enter an amount like 25,000 (negative for a card you owe on).',
+      });
+      return z.NEVER;
+    }
+    return minor;
+  }),
+});
+
+export type AccountFormInput = z.input<typeof accountFormSchema>;
+export type AccountFormOutput = z.output<typeof accountFormSchema>;
+
+export type Account = Schemas['Account'];
+
+export const accountFormDefaults = (account?: Account): AccountFormInput => ({
+  name: account?.name ?? '',
+  type: account?.type ?? 'BANK',
+  openingBalance: account ? toAmountInput(account.openingBalance) : '',
+});
+
+/** Active accounts first (in their order), archived ones after. */
+export const splitArchived = (accounts: Account[]) => ({
+  active: accounts.filter((account) => !account.archivedAt),
+  archived: accounts.filter((account) => account.archivedAt),
+});

@@ -47,9 +47,6 @@
 
 /* Light mode */
 :root {
-  /* Charts need some color even with the near-gray Graphite accent. */
-  --chart-c: max(var(--accent-c), 0.09);
-
   --background: oklch(0.99 0.002 260);
   --foreground: oklch(0.2 0.006 260);
   --card: oklch(1 0 0);
@@ -79,11 +76,17 @@
   --expense: var(--foreground);
   --transfer: var(--muted-foreground);
 
-  --chart-1: oklch(0.52 var(--chart-c) var(--accent-h));
-  --chart-2: oklch(0.68 calc(var(--chart-c) * 0.8) calc(var(--accent-h) + 45));
-  --chart-3: oklch(0.6 calc(var(--chart-c) * 0.9) calc(var(--accent-h) + 140));
-  --chart-4: oklch(0.72 calc(var(--chart-c) * 0.8) calc(var(--accent-h) + 220));
-  --chart-5: oklch(0.58 calc(var(--chart-c) * 0.7) calc(var(--accent-h) + 290));
+  /*
+   * Categorical series, in this fixed order (never cycled; a 6th series folds into "Other").
+   * Fixed rather than accent-derived: hue rotations of some accents fail color-blind checks.
+   * Validated with the dataviz palette checker on --background, light and dark.
+   * Single-series charts use --primary, so they still follow the accent.
+   */
+  --chart-1: oklch(0.592 0.171 254.8);
+  --chart-2: oklch(0.698 0.177 44.3);
+  --chart-3: oklch(0.697 0.135 172.1);
+  --chart-4: oklch(0.779 0.164 75.9);
+  --chart-5: oklch(0.732 0.144 355.6);
 
   --sidebar: oklch(0.98 0.002 260);
   --sidebar-foreground: var(--foreground);
@@ -128,11 +131,11 @@
   --expense: var(--foreground);
   --transfer: var(--muted-foreground);
 
-  --chart-1: oklch(0.72 var(--chart-c) var(--accent-h));
-  --chart-2: oklch(0.8 calc(var(--chart-c) * 0.8) calc(var(--accent-h) + 45));
-  --chart-3: oklch(0.66 calc(var(--chart-c) * 0.9) calc(var(--accent-h) + 140));
-  --chart-4: oklch(0.82 calc(var(--chart-c) * 0.7) calc(var(--accent-h) + 220));
-  --chart-5: oklch(0.62 calc(var(--chart-c) * 0.8) calc(var(--accent-h) + 290));
+  --chart-1: oklch(0.636 0.168 253.6);
+  --chart-2: oklch(0.661 0.177 43.7);
+  --chart-3: oklch(0.652 0.126 172.7);
+  --chart-4: oklch(0.698 0.146 74.8);
+  --chart-5: oklch(0.641 0.192 358.4);
 
   --sidebar: oklch(0.17 0.004 260);
   --sidebar-foreground: var(--foreground);

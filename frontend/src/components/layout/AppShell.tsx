@@ -1,22 +1,31 @@
-import { Link } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
-import { Logo } from '@/components/Logo';
-import { UserMenu } from './UserMenu';
+import { useState, type ReactNode } from 'react';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { TransactionDialogProvider } from '@/features/transactions/TransactionDialogProvider';
+import { useStoredFlag } from '@/hooks/use-local-storage';
+import { CommandPalette } from './CommandPalette';
+import { MobileTabBar } from './MobileTabBar';
+import { Sidebar } from './Sidebar';
+import { TopBar } from './TopBar';
 
-/** Signed-in layout: top bar and the page content. */
-export const AppShell = ({ children }: { children: ReactNode }) => (
-  <div className="min-h-dvh">
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 md:px-6">
-        <Link
-          to="/dashboard"
-          className="rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-        >
-          <Logo />
-        </Link>
-        <UserMenu />
-      </div>
-    </header>
-    <main className="mx-auto w-full max-w-[1200px] px-4 py-6 md:px-6 md:py-8">{children}</main>
-  </div>
-);
+/** Signed-in layout: sidebar (desktop) or tab bar (phone), top bar, and the page. */
+export const AppShell = ({ children }: { children: ReactNode }) => {
+  const [isCollapsed, setIsCollapsed] = useStoredFlag('fintrack.sidebar-collapsed', false);
+  const [isCommandOpen, setIsCommandOpen] = useState(false);
+  return (
+    <TooltipProvider delayDuration={300}>
+      <TransactionDialogProvider>
+        <div className="flex min-h-dvh">
+          <Sidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <TopBar onOpenCommand={() => setIsCommandOpen(true)} />
+            <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pt-6 pb-24 md:px-6 md:pt-8 md:pb-12">
+              {children}
+            </main>
+          </div>
+        </div>
+        <MobileTabBar />
+        <CommandPalette open={isCommandOpen} onOpenChange={setIsCommandOpen} />
+      </TransactionDialogProvider>
+    </TooltipProvider>
+  );
+};

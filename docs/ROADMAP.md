@@ -58,9 +58,11 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] Theme tokens in `styles/theme.css` (OKLCH, brand = two numbers), accent and corner presets, light/dark/system, no-flash script in `index.html`. A unit test checks WCAG AA contrast for every preset in both modes
 - [x] Auth screens: sign in, sign up, verify email, forgot and reset password, Google button (shown only when the server has Google credentials, via `GET /api/config`)
 - [x] Onboarding wizard: currency/timezone → accounts and opening balances → optional savings goal (`PATCH /api/me/settings` stores preferences and completion). Safe to retry: accounts already saved are skipped
-- [ ] App shell: sidebar, mobile tab bar, ⌘K command palette, user menu (user menu with theme switch and sign-out done)
-- [ ] Chart components on Recharts (responsive, token-colored)
-- [ ] Dashboard, Transactions (table, filters, edit, delete with undo), Accounts (and transfers)
+- [x] App shell: collapsible sidebar (remembered), mobile tab bar with a central Add button, ⌘K / Ctrl+K command palette (navigate, add, theme, sign out), user menu
+- [x] Chart components on Recharts in `components/charts/` (sized to their container, token colors, tooltip, legend, screen-reader table, reduced motion). Categorical colors are a fixed, color-blind-validated set
+- [x] Dashboard: week/month/year totals with change against the previous period, cash-flow chart, spending by category, recent transactions, accounts. Every card has loading, empty and error states
+- [x] Transactions: filters kept in the URL (date range, type, account, category, note search), table on desktop and list on phones, cursor paging, add/edit in a dialog (bottom sheet on phones), delete with Undo
+- [x] Accounts: balances and totals, add, edit, archive/restore, delete (only when unused), transfers between accounts
 
 ### Phase 3: Hero features
 - [ ] AI quick add: text (English / Roman Urdu), voice, receipt photo → preview → confirm
