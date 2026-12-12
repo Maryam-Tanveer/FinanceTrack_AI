@@ -35,3 +35,11 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
   { name: 'Refunds', type: 'INCOME', icon: 'rotate-ccw' },
   { name: 'Other Income', type: 'INCOME', icon: 'circle-plus' },
 ];
+
+/**
+ * Appearance presets the web app offers. Kept in step with the frontend's
+ * `config/appearance.config.ts` (the projects share no code, so the list is duplicated on purpose).
+ */
+export const ACCENT_PRESETS = ['evergreen', 'ocean', 'indigo', 'amber', 'rose', 'graphite'] as const;
+export const CORNER_PRESETS = ['default', 'sharp', 'round'] as const;
+export const THEME_MODES = ['LIGHT', 'DARK', 'SYSTEM'] as const;

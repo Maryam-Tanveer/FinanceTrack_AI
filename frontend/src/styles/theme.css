@@ -1,0 +1,147 @@
+/*
+ * THE token file. Every color, radius and font in the app comes from here
+ * (see docs/DESIGN_SYSTEM.md). Components use only the semantic utilities
+ * (bg-primary, text-muted-foreground, border-border...), never raw colors.
+ *
+ * The brand color is two numbers: --accent-h (hue) and --accent-c (chroma).
+ * Change them in the first block to rebrand; everything accent-colored follows.
+ */
+
+:root {
+  --accent-h: 160; /* ← brand hue (Evergreen) */
+  --accent-c: 0.13; /* ← brand chroma */
+  --radius: 0.625rem;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+/* Accent presets (Settings → Appearance). Keep in step with config/appearance.config.ts. */
+[data-accent='ocean'] {
+  --accent-h: 235;
+  --accent-c: 0.13;
+}
+[data-accent='indigo'] {
+  --accent-h: 275;
+  --accent-c: 0.15;
+}
+[data-accent='amber'] {
+  --accent-h: 60;
+  --accent-c: 0.13;
+}
+[data-accent='rose'] {
+  --accent-h: 12;
+  --accent-c: 0.16;
+}
+[data-accent='graphite'] {
+  --accent-h: 260;
+  --accent-c: 0.015;
+}
+
+/* Corner presets. */
+[data-radius='sharp'] {
+  --radius: 0.25rem;
+}
+[data-radius='round'] {
+  --radius: 1rem;
+}
+
+/* Light mode */
+:root {
+  /* Charts need some color even with the near-gray Graphite accent. */
+  --chart-c: max(var(--accent-c), 0.09);
+
+  --background: oklch(0.99 0.002 260);
+  --foreground: oklch(0.2 0.006 260);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.965 0.003 260);
+  --muted-foreground: oklch(0.5 0.01 260);
+  --secondary: oklch(0.955 0.004 260);
+  --secondary-foreground: oklch(0.25 0.006 260);
+  --accent: oklch(0.955 0.004 260);
+  --accent-foreground: oklch(0.25 0.006 260);
+  --border: oklch(0.915 0.004 260);
+  --input: oklch(0.88 0.005 260);
+
+  --primary: oklch(0.5 var(--accent-c) var(--accent-h));
+  --primary-foreground: oklch(0.985 0.003 var(--accent-h));
+  --ring: oklch(0.5 var(--accent-c) var(--accent-h) / 0.55);
+
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.52 0.13 150);
+  --warning: oklch(0.6 0.13 70);
+  --info: oklch(0.52 0.12 240);
+
+  --income: oklch(0.5 0.13 150);
+  --expense: var(--foreground);
+  --transfer: var(--muted-foreground);
+
+  --chart-1: oklch(0.52 var(--chart-c) var(--accent-h));
+  --chart-2: oklch(0.68 calc(var(--chart-c) * 0.8) calc(var(--accent-h) + 45));
+  --chart-3: oklch(0.6 calc(var(--chart-c) * 0.9) calc(var(--accent-h) + 140));
+  --chart-4: oklch(0.72 calc(var(--chart-c) * 0.8) calc(var(--accent-h) + 220));
+  --chart-5: oklch(0.58 calc(var(--chart-c) * 0.7) calc(var(--accent-h) + 290));
+
+  --sidebar: oklch(0.98 0.002 260);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.945 0.004 260);
+  --sidebar-accent-foreground: oklch(0.2 0.006 260);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  color-scheme: light;
+}
+
+/* Dark mode */
+.dark {
+  --background: oklch(0.155 0.004 260);
+  --foreground: oklch(0.96 0.003 260);
+  --card: oklch(0.185 0.005 260);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.2 0.005 260);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.23 0.005 260);
+  --muted-foreground: oklch(0.7 0.01 260);
+  --secondary: oklch(0.25 0.005 260);
+  --secondary-foreground: oklch(0.94 0.003 260);
+  --accent: oklch(0.25 0.005 260);
+  --accent-foreground: oklch(0.94 0.003 260);
+  --border: oklch(0.27 0.005 260);
+  --input: oklch(0.32 0.006 260);
+
+  --primary: oklch(0.74 var(--accent-c) var(--accent-h));
+  --primary-foreground: oklch(0.17 0.01 var(--accent-h));
+  --ring: oklch(0.74 var(--accent-c) var(--accent-h) / 0.55);
+
+  --destructive: oklch(0.66 0.19 25);
+  --destructive-foreground: oklch(0.16 0 0);
+  --success: oklch(0.72 0.14 150);
+  --warning: oklch(0.78 0.13 75);
+  --info: oklch(0.72 0.11 240);
+
+  --income: oklch(0.74 0.14 150);
+  --expense: var(--foreground);
+  --transfer: var(--muted-foreground);
+
+  --chart-1: oklch(0.72 var(--chart-c) var(--accent-h));
+  --chart-2: oklch(0.8 calc(var(--chart-c) * 0.8) calc(var(--accent-h) + 45));
+  --chart-3: oklch(0.66 calc(var(--chart-c) * 0.9) calc(var(--accent-h) + 140));
+  --chart-4: oklch(0.82 calc(var(--chart-c) * 0.7) calc(var(--accent-h) + 220));
+  --chart-5: oklch(0.62 calc(var(--chart-c) * 0.8) calc(var(--accent-h) + 290));
+
+  --sidebar: oklch(0.17 0.004 260);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.24 0.005 260);
+  --sidebar-accent-foreground: oklch(0.96 0.003 260);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  color-scheme: dark;
+}

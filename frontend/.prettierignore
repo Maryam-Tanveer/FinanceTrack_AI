@@ -1,0 +1,5 @@
+dist/
+package-lock.json
+src/routeTree.gen.ts
+src/lib/api-schema.d.ts
+openapi.json

@@ -1,0 +1,2 @@
+# Cloudflare Pages: serve the app for every path, so deep links like /transactions work.
+/*  /index.html  200
