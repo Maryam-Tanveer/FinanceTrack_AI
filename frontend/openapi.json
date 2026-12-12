@@ -638,6 +638,118 @@
           }
         }
       },
+      "ImportResult": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "categoryId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "duplicate": {
+                      "type": "boolean",
+                      "description": "The account already has this type and amount on that day."
+                    }
+                  },
+                  "required": [
+                    "categoryId",
+                    "duplicate"
+                  ]
+                }
+              },
+              "created": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "rows",
+              "created"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ImportTransactionsBody": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false,
+            "description": "true only checks: suggested categories and likely duplicates. Nothing is saved."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "example": "2027-06-30",
+                  "description": "The day, in the user's timezone."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "EXPENSE",
+                    "INCOME"
+                  ]
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "description": "Amount in minor units (paisa). Rs 1,250.50 is 125050.",
+                  "example": 125050
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 500,
+                  "example": "Lunch with the team"
+                },
+                "categoryId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Leave empty to have one suggested from the note."
+                }
+              },
+              "required": [
+                "date",
+                "type",
+                "amount"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "accountId",
+          "rows"
+        ]
+      },
       "TransactionPage": {
         "type": "object",
         "properties": {
@@ -3385,6 +3497,210 @@
           },
           "409": {
             "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions/export": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Download matching transactions as CSV (same filters as the list)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2026-12-11T14:30:00.000Z",
+              "description": "Inclusive start (occurredAt)."
+            },
+            "required": false,
+            "description": "Inclusive start (occurredAt).",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2026-12-11T14:30:00.000Z",
+              "description": "Exclusive end (occurredAt)."
+            },
+            "required": false,
+            "description": "Exclusive end (occurredAt).",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EXPENSE",
+                "INCOME",
+                "TRANSFER",
+                "LEND",
+                "BORROW",
+                "DEBT_COLLECTED",
+                "DEBT_REPAID"
+              ]
+            },
+            "required": false,
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Transactions from or to this account."
+            },
+            "required": false,
+            "description": "Transactions from or to this account.",
+            "name": "accountId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "categoryId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "personId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Searches the note and original text."
+            },
+            "required": false,
+            "description": "Searches the note and original text.",
+            "name": "search",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV with a header row, UTF-8 with BOM",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Too many transactions; export a shorter range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions/import": {
+      "post": {
+        "tags": [
+          "Transactions"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Import bank-statement rows into one account (dry run first to review)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportTransactionsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dry run: suggested categories and likely duplicates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Rows saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {

@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 import { TRANSACTION_SOURCES, TRANSACTION_TYPES } from '../types/domain.types';
-import { AmountSchema, CurrencySchema, DateTimeSchema } from './common.validator';
+import { AmountSchema, CurrencySchema, DateOnlySchema, DateTimeSchema } from './common.validator';
 
 const NoteSchema = z.string().trim().max(500).nullable().openapi({ example: 'Lunch with the team' });
 const TagsSchema = z
@@ -103,3 +103,46 @@ export const UpdateTransactionBodySchema = z
     ...foreignCurrencyFields,
   })
   .openapi('UpdateTransaction');
+
+export const ExportTransactionsQuerySchema = ListTransactionsQuerySchema.omit({ cursor: true, limit: true });
+
+/** At most this many rows per import request; the web app sends bigger files in batches. */
+export const IMPORT_BATCH_LIMIT = 1000;
+
+const ImportRowSchema = z.object({
+  date: DateOnlySchema.openapi({ description: "The day, in the user's timezone." }),
+  type: z.enum(['EXPENSE', 'INCOME']),
+  amount: AmountSchema,
+  note: NoteSchema.optional(),
+  categoryId: z
+    .uuid()
+    .nullable()
+    .optional()
+    .openapi({ description: 'Leave empty to have one suggested from the note.' }),
+});
+
+export const ImportTransactionsBodySchema = z
+  .object({
+    accountId: z.uuid(),
+    dryRun: z.boolean().default(false).openapi({
+      description: 'true only checks: suggested categories and likely duplicates. Nothing is saved.',
+    }),
+    rows: z.array(ImportRowSchema).min(1).max(IMPORT_BATCH_LIMIT),
+  })
+  .openapi('ImportTransactionsBody');
+
+export const ImportResultSchema = z
+  .object({
+    data: z.object({
+      rows: z.array(
+        z.object({
+          categoryId: z.uuid().nullable(),
+          duplicate: z
+            .boolean()
+            .openapi({ description: 'The account already has this type and amount on that day.' }),
+        }),
+      ),
+      created: z.int(),
+    }),
+  })
+  .openapi('ImportResult');

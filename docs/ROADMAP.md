@@ -81,7 +81,11 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - Request: a ready reminder message with the user's Raast ID (mobile number or IBAN, saved in settings as `raastId`), to copy or send on WhatsApp (opens the person's chat when their phone is known)
   - Archive needs a settled balance, so no debt is hidden; delete only works for someone with no entries
   - **Raast QR is postponed.** The State Bank's Raast QR layout (the EMVCo merchant fields it uses) is not published in a form we could verify, and a wrong code would send money nowhere or fail at the bank app. Sharing the Raast ID as text works with every bank app today. The QR comes back once the official spec is confirmed
-- [ ] CSV and bank-statement import, export
+- [x] CSV import and export
+  - Export: `GET /api/transactions/export` returns the transactions matching the list filters as CSV (date and time in the user's timezone, names instead of ids, plain decimal amounts). UTF-8 with a byte order mark so Excel shows Urdu correctly; text that a spreadsheet would run as a formula is defused. Up to 20,000 rows per file. On the web it is under the Transactions menu and exports what the filters show
+  - Import: a review page at `/import`. The CSV is read in the browser (commas, semicolons or tabs, quoted cells, account details above the header). Columns are matched from the headings: one signed amount, debit and credit, or amount and type (our own export re-imports this way). Dates in day-first, month-first, ISO or month-name formats; amounts like "Rs 1,250.50", "(500)" and "500 DR"
+  - `POST /api/transactions/import` first runs as a dry run: it suggests a category from each description (the same keywords as Quick add) and flags rows the account already has (same type, amount and day). Those come unticked. The real run saves the ticked rows into one account in batches of 1,000, each all or nothing, with source `IMPORT`
+  - Lines that can't be read (bad dates, no amount, transfers in our export) are listed with the reason and left out. Excel files can be saved as CSV first
 
 ### Phase 4: Differentiators
 - [ ] Groups and bill splitting: invite links, shares, settle up, simplified debts

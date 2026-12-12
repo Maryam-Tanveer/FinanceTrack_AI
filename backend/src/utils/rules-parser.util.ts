@@ -69,10 +69,18 @@ const detectType = (text: string, hasPerson: boolean, accountCount: number): Tra
   return match?.type ?? 'EXPENSE';
 };
 
-const findCategory = (text: string, type: TransactionType, context: ParseContext): string | null => {
+/**
+ * The category a description most likely belongs to: one of the user's category names mentioned
+ * in it, else a known keyword ("careem" → Transport). Used by the parser and by CSV import.
+ */
+export const suggestCategoryId = (
+  text: string,
+  type: TransactionType,
+  categories: readonly Category[],
+): string | null => {
   const categoryType = TRANSACTION_RULES[type].categoryType;
   if (!categoryType) return null;
-  const candidates = context.categories.filter((category) => category.type === categoryType);
+  const candidates = categories.filter((category) => category.type === categoryType && !category.archivedAt);
 
   const [named] = findMentions(
     text,
@@ -133,7 +141,7 @@ const parseClause = (text: string, context: ParseContext, shared: SharedClues): 
 
   const type = detectType(text, Boolean(person ?? personName), accounts.length);
   const transfer = type === 'TRANSFER' ? transferAccounts(text, accounts) : null;
-  const categoryId = findCategory(text, type, context);
+  const categoryId = suggestCategoryId(text, type, context.categories);
 
   const confidence =
     0.55 + (amount?.explicit ? 0.1 : 0) + (ownAccounts.length ? 0.1 : 0) + (categoryId ? 0.1 : 0);
