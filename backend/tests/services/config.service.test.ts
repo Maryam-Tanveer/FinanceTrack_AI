@@ -10,6 +10,7 @@ describe('getPublicConfig', () => {
       googleSignIn: false,
       emailVerificationRequired: false,
       telegramBot: null,
+      ai: false,
     });
   });
 
@@ -26,6 +27,11 @@ describe('getPublicConfig', () => {
         TELEGRAM_WEBHOOK_SECRET: 's',
       }),
     );
-    expect(full).toEqual({ googleSignIn: true, emailVerificationRequired: true, telegramBot: 'Bot' });
+    expect(full).toEqual({
+      googleSignIn: true,
+      emailVerificationRequired: true,
+      telegramBot: 'Bot',
+      ai: false,
+    });
   });
 });

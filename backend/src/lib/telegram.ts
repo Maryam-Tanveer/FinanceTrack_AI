@@ -20,11 +20,14 @@ export interface TelegramClient {
   setWebhook(url: string, secretToken: string): Promise<void>;
   /** The command menu Telegram shows next to the message box. */
   setCommands(commands: { command: string; description: string }[]): Promise<void>;
+  /** Downloads a file the user sent (voice note, photo). Bots can fetch files up to 20 MB. */
+  downloadFile(fileId: string): Promise<Uint8Array>;
 }
 
-interface TelegramResponse {
+interface TelegramResponse<T = unknown> {
   ok: boolean;
   description?: string;
+  result?: T;
 }
 
 export const DEFAULT_TELEGRAM_API_BASE = 'https://api.telegram.org';
@@ -37,26 +40,30 @@ export const createTelegramClient = (
     fetchImpl = fetch,
   }: { apiBase?: string; fetchImpl?: typeof fetch } = {},
 ): TelegramClient => {
-  const call = async (method: string, body: Record<string, unknown>): Promise<void> => {
+  const call = async <T = unknown>(method: string, body: Record<string, unknown>): Promise<T | undefined> => {
     const response = await fetchImpl(`${apiBase}/bot${token}/${method}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    const result = (await response.json().catch(() => ({ ok: false }))) as TelegramResponse;
+    const result = (await response.json().catch(() => ({ ok: false }))) as TelegramResponse<T>;
     if (!response.ok || !result.ok) {
       throw new ExternalServiceError(
         'telegram',
         `Telegram ${method} failed: ${result.description ?? response.status}`,
       );
     }
+    return result.result;
+  };
+  const send = async (method: string, body: Record<string, unknown>): Promise<void> => {
+    await call(method, body);
   };
   const markup = (options?: SendOptions) =>
     options?.buttons ? { reply_markup: { inline_keyboard: options.buttons } } : {};
 
   return {
     sendMessage: (chatId, html, options) =>
-      call('sendMessage', {
+      send('sendMessage', {
         chat_id: chatId,
         text: html,
         parse_mode: 'HTML',
@@ -64,7 +71,7 @@ export const createTelegramClient = (
         ...markup(options),
       }),
     editMessage: (chatId, messageId, html, options) =>
-      call('editMessageText', {
+      send('editMessageText', {
         chat_id: chatId,
         message_id: messageId,
         text: html,
@@ -73,14 +80,22 @@ export const createTelegramClient = (
         ...markup(options),
       }),
     answerCallback: (callbackQueryId, text) =>
-      call('answerCallbackQuery', { callback_query_id: callbackQueryId, ...(text ? { text } : {}) }),
+      send('answerCallbackQuery', { callback_query_id: callbackQueryId, ...(text ? { text } : {}) }),
     setWebhook: (url, secretToken) =>
-      call('setWebhook', {
+      send('setWebhook', {
         url,
         secret_token: secretToken,
         allowed_updates: ['message', 'callback_query'],
         drop_pending_updates: true,
       }),
-    setCommands: (commands) => call('setMyCommands', { commands }),
+    setCommands: (commands) => send('setMyCommands', { commands }),
+    downloadFile: async (fileId) => {
+      const file = await call<{ file_path?: string }>('getFile', { file_id: fileId });
+      if (!file?.file_path) throw new ExternalServiceError('telegram', 'Telegram getFile returned no path');
+      const response = await fetchImpl(`${apiBase}/file/bot${token}/${file.file_path}`);
+      if (!response.ok)
+        throw new ExternalServiceError('telegram', `Telegram file download failed: ${response.status}`);
+      return new Uint8Array(await response.arrayBuffer());
+    },
   };
 };

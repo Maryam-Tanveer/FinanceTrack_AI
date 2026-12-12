@@ -17,6 +17,7 @@ import {
 import { findLatestTransaction } from '../models/transaction.model';
 import { findUserSettings } from '../models/user-settings.model';
 import { randomToken, sha256Hex } from '../utils/crypto.util';
+import { MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from '../utils/ai-media.util';
 import { resolveTimezone } from '../utils/date.util';
 import type { TransactionDraft } from '../utils/draft.util';
 import {
@@ -32,7 +33,8 @@ import {
 } from '../utils/telegram-format.util';
 import { formatMoney } from '../utils/money.util';
 import { listAccounts } from './account.service';
-import { type AiOptions, parseTransactionText } from './ai/parser.service';
+import { type MediaFile, parseReceipt, parseVoiceNote } from './ai/media.service';
+import { type AiOptions, type ParseResult, parseTransactionText } from './ai/parser.service';
 import { createPerson } from './person.service';
 import { getCashflowSummary } from './stats.service';
 import { createTransaction, deleteTransaction, listTransactions } from './transaction.service';
@@ -49,6 +51,12 @@ export interface TelegramUser {
   first_name?: string;
 }
 
+export interface TelegramFile {
+  file_id: string;
+  file_size?: number;
+  mime_type?: string;
+}
+
 export interface TelegramUpdate {
   update_id: number;
   message?: {
@@ -56,6 +64,10 @@ export interface TelegramUpdate {
     chat: { id: number; type: string };
     from?: TelegramUser;
     text?: string;
+    caption?: string;
+    voice?: TelegramFile;
+    audio?: TelegramFile;
+    photo?: TelegramFile[];
   };
   callback_query?: {
     id: string;
@@ -246,13 +258,14 @@ const handleStart = async (
   );
 };
 
-const handleText = async (deps: BotDependencies, chatId: string, userId: string, text: string) => {
-  const { drafts, aiLimitReached } = await parseTransactionText(
-    deps.db,
-    userId,
-    deps.ai,
-    text.slice(0, MAX_MESSAGE_LENGTH),
-  );
+/** Shows what was understood, with Save and Cancel when something can be saved. */
+const replyWithDrafts = async (
+  deps: BotDependencies,
+  chatId: string,
+  userId: string,
+  { drafts, aiLimitReached }: ParseResult,
+  heard?: string,
+) => {
   if (drafts.every((draft) => draft.amount === null && draft.originalAmount === null)) {
     return deps.telegram.sendMessage(
       chatId,
@@ -261,6 +274,7 @@ const handleText = async (deps: BotDependencies, chatId: string, userId: string,
   }
   const [names, timezone] = await Promise.all([nameLookup(deps.db, userId), userTimezone(deps.db, userId)]);
   const preview =
+    (heard ? `<i>${escapeHtml(heard)}</i>\n\n` : '') +
     formatDraftPreview(drafts, names, timezone) +
     (aiLimitReached
       ? "\n\n<i>Today's AI limit is used up, so I read this with basic rules. Check it before saving.</i>"
@@ -285,6 +299,73 @@ const handleText = async (deps: BotDependencies, chatId: string, userId: string,
   return deps.telegram.sendMessage(chatId, preview, { buttons });
 };
 
+const handleText = async (deps: BotDependencies, chatId: string, userId: string, text: string) =>
+  replyWithDrafts(
+    deps,
+    chatId,
+    userId,
+    await parseTransactionText(deps.db, userId, deps.ai, text.slice(0, MAX_MESSAGE_LENGTH)),
+  );
+
+type MediaKind = 'voice' | 'receipt';
+
+const MEDIA = {
+  voice: {
+    read: parseVoiceNote,
+    maxBytes: MAX_AUDIO_BYTES,
+    tooBig: 'That voice note is too long. Keep it under a minute or two.',
+  },
+  receipt: { read: parseReceipt, maxBytes: MAX_IMAGE_BYTES, tooBig: 'That photo is too large.' },
+} as const;
+
+/** The voice note, audio file or photo in a message, if any. Photos come in several sizes; the largest is read. */
+const mediaIn = (
+  message: NonNullable<TelegramUpdate['message']>,
+): { kind: MediaKind; file: TelegramFile } | null => {
+  const audio = message.voice ?? message.audio;
+  if (audio) return { kind: 'voice', file: audio };
+  const photo = message.photo?.at(-1);
+  return photo ? { kind: 'receipt', file: photo } : null;
+};
+
+const handleMedia = async (
+  deps: BotDependencies,
+  chatId: string,
+  userId: string,
+  { kind, file }: { kind: MediaKind; file: TelegramFile },
+) => {
+  const { read, maxBytes, tooBig } = MEDIA[kind];
+  if (file.file_size && file.file_size > maxBytes) return deps.telegram.sendMessage(chatId, tooBig);
+  try {
+    const media: MediaFile = {
+      bytes: await deps.telegram.downloadFile(file.file_id),
+      // Telegram voice notes are Ogg/Opus and photos are JPEG.
+      mimeType: file.mime_type ?? (kind === 'voice' ? 'audio/ogg' : 'image/jpeg'),
+    };
+    const result = await read(deps.db, userId, deps.ai, media);
+    return replyWithDrafts(deps, chatId, userId, result, result.text);
+  } catch (error) {
+    // Expected problems (no AI, limit reached, unreadable file) have a message meant for the user.
+    if (error instanceof AppError && error.status < 500 && error.status !== 413) {
+      return deps.telegram.sendMessage(chatId, escapeHtml(error.message));
+    }
+    if (error instanceof AppError && error.code === 'AI_NOT_CONFIGURED') {
+      return deps.telegram.sendMessage(
+        chatId,
+        'Voice notes and photos are not available right now. Please type it instead.',
+      );
+    }
+    logger.warn('Telegram media failed', {
+      kind,
+      reason: error instanceof Error ? error.message : String(error),
+    });
+    return deps.telegram.sendMessage(
+      chatId,
+      "Sorry, I couldn't read that right now. Please try again or type it.",
+    );
+  }
+};
+
 const handleMessage = async (deps: BotDependencies, message: NonNullable<TelegramUpdate['message']>) => {
   // Personal finance stays in private chats; groups get their own bot features later.
   if (message.chat.type !== 'private' || !message.from) return;
@@ -298,10 +379,12 @@ const handleMessage = async (deps: BotDependencies, message: NonNullable<Telegra
   if (!link) return deps.telegram.sendMessage(chatId, NOT_LINKED(deps.appUrl));
   await touchLink(deps.db, link.id, chatId);
 
+  const media = mediaIn(message);
+  if (media) return handleMedia(deps, chatId, link.userId, media);
   if (!text) {
     return deps.telegram.sendMessage(
       chatId,
-      'For now I understand text messages. Voice notes and receipt photos are coming soon.',
+      'I understand text, voice notes and receipt photos. Send one of those, or /help.',
     );
   }
   const commandName = command.toLowerCase().split('@')[0];

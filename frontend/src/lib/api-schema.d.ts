@@ -2488,6 +2488,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transcribe a voice note and return transaction drafts to confirm
+         * @description Nothing is saved. Needs Workers AI (503 otherwise) and counts as one AI request (429 when the daily allowance is used up).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["VoiceUpload"];
+                };
+            };
+            responses: {
+                /** @description What was heard or read, and drafts to confirm */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MediaParseResult"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The upload is too large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The upload could not be read */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Today's AI allowance is used up */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description An outside service failed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description A required service is unavailable or not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read a receipt photo and return a transaction draft to confirm
+         * @description Nothing is saved. Needs Workers AI (503 otherwise) and counts as one AI request (429 when the daily allowance is used up).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["ReceiptUpload"];
+                };
+            };
+            responses: {
+                /** @description What was heard or read, and drafts to confirm */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MediaParseResult"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The upload is too large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The upload could not be read */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Today's AI allowance is used up */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description An outside service failed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description A required service is unavailable or not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/telegram/link": {
         parameters: {
             query?: never;
@@ -2609,6 +2821,8 @@ export interface components {
             emailVerificationRequired: boolean;
             /** @description The Telegram bot username, or null when the bot is not set up. */
             telegramBot: string | null;
+            /** @description Whether Workers AI is set up. Voice notes and receipt photos need it; typed text falls back to rules. */
+            ai: boolean;
         };
         MeResponse: {
             data: components["schemas"]["Me"];
@@ -3534,6 +3748,30 @@ export interface components {
         ParseRequest: {
             /** @example kal 1.5k ka petrol jazzcash se, aur Ali ko 2000 udhaar diye */
             text: string;
+        };
+        MediaParseResult: {
+            data: {
+                /** @description What the AI heard or read, so the user can check it. */
+                text: string;
+                /**
+                 * @description Whether Workers AI or the rules parser read it.
+                 * @enum {string}
+                 */
+                source: "ai" | "rules";
+                /** @description True when today's AI allowance is used up and the rules parser answered instead. */
+                aiLimitReached: boolean;
+                drafts: components["schemas"]["TransactionDraft"][];
+            };
+        };
+        /** @description Audio up to 10 MB: audio/webm, audio/ogg, audio/mpeg, audio/mp4, audio/x-m4a, audio/wav, audio/aac. */
+        VoiceUpload: {
+            /** Format: binary */
+            file: string;
+        };
+        /** @description Image up to 5 MB: image/jpeg, image/png, image/webp. */
+        ReceiptUpload: {
+            /** Format: binary */
+            file: string;
         };
         TelegramLinkResponse: {
             data: components["schemas"]["TelegramLink"];

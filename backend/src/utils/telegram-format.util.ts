@@ -186,6 +186,8 @@ export const HELP_TEXT = [
   '• <code>salary 2 lakh meezan</code>',
   '• <code>Ali ko 2000 udhaar diye</code>',
   '',
+  'Or send a <b>voice note</b> or a <b>photo of a receipt</b>.',
+  '',
   'I show what I understood, and nothing is saved until you tap Save.',
   '',
   '/balance: account balances',

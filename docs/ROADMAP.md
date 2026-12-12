@@ -48,9 +48,9 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] REST API for budgets (monthly progress, alert threshold), savings goals (atomic contributions, achieved state, monthly amount needed), recurring bills (status, monthly cost, pay = expense + next due date in one DB transaction) and reminders
 - [x] Balances derived from the ledger (opening balance + transactions; transfers are one row), soft delete with restore
 - [x] Stats: `/api/stats/summary` (day/week/month/year in the user's timezone, previous-period comparison, category shares) and `/api/stats/trend` (buckets for charts)
-- [x] `/api/ai/parse`: English / Roman Urdu text → drafts to confirm (nothing saved). Workers AI (`llama-3.3-70b`, JSON mode) with the user's own accounts, categories and people; rules parser as fallback (amounts like 1.5k / 2 lakh, aaj/kal/parson, weekdays, Pakistani merchants). Verified with the rules parser on Workers and Node; the AI path is unit-tested and needs Cloudflare credentials to try live
+- [x] `/api/ai/parse`: English / Roman Urdu text → drafts to confirm (nothing saved). Workers AI (`llama-3.3-70b`) with the user's own accounts, categories and people; rules parser as fallback (amounts like 1.5k / 2 lakh, aaj/kal/parson, weekdays, Pakistani merchants). Verified live in Phase 3 (see below)
 - [x] Per-user daily AI quota (`AI_DAILY_LIMIT`, default 50, the user's local day, atomic counter in `ai_usage`). Past it, messages are still read by the rules parser and the response says `aiLimitReached`
-- [x] Telegram bot is multi-user: one-time link codes from the web app (hashed, 10 min), webhook checked with a secret, text → drafts → Save/Cancel buttons (nothing saved until Save), new people created on save, `/balance` `/summary` `/recent` `/undo` `/unlink`, private chats only. Verified end to end on Workers and Node against a fake Telegram API; needs a real bot token to try live. Voice notes and receipt photos come with Phase 3
+- [x] Telegram bot is multi-user: one-time link codes from the web app (hashed, 10 min), webhook checked with a secret, text → drafts → Save/Cancel buttons (nothing saved until Save), new people created on save, `/balance` `/summary` `/recent` `/undo` `/unlink`, private chats only. Verified end to end on Workers and Node against a fake Telegram API; needs a real bot token to try live. Voice notes and receipt photos were added in Phase 3
 - [x] Tests: money math and parser fallback (Vitest), plus an end-to-end tenant isolation suite (`npm run test:e2e`). It probes every `/{id}` endpoint from the OpenAPI spec with another user's ids (404), checks lists and stats for leaks, cross-user references (accounts, categories, people in transactions, budgets and bills) and that every endpoint needs a session. Passes on Workers and Node
 
 ### Phase 2: App shell and core
@@ -65,7 +65,12 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] Accounts: balances and totals, add, edit, archive/restore, delete (only when unused), transfers between accounts
 
 ### Phase 3: Hero features
-- [ ] AI quick add: text (English / Roman Urdu), voice, receipt photo → preview → confirm
+- [x] AI quick add: text (English / Roman Urdu), voice, receipt photo → preview → confirm
+  - Backend: `POST /api/ai/voice` (Whisper) and `POST /api/ai/receipt` (Llama 4 Scout vision) turn an upload into a sentence, then reuse the text parser. Each upload counts as one AI request; multipart with type and size limits; clear errors for no AI (503), limit reached (429), unreadable file (422) and AI failure (502)
+  - Fixed while testing live: Workers AI JSON mode made the 70B model return empty lists and junk values, so the parser now asks for plain JSON and validates it. Tested with English, Roman Urdu, lending, debts collected and transfers
+  - Web: Quick add opens from the top bar, the phone tab bar and ⌘K. Type, record a voice note (up to a minute) or pick a receipt photo (shrunk in the browser); every draft can be edited (type, amount, account, category or person, date, note) before saving. People named in the message are added on save. The form is one click away
+  - Telegram: voice notes and receipt photos work in the bot too, with the same preview and Save buttons
+  - Checked in a real browser with live AI (typing, receipt photo, voice through a fake microphone, phone layout, dark mode), plus the Phase 2 flow and the isolation suite
 - [ ] Budgets, Goals, Recurring bills, People (lend/borrow ledger, settle, Raast QR)
 - [ ] CSV and bank-statement import, export
 

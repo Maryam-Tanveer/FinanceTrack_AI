@@ -32,12 +32,17 @@
               "null"
             ],
             "description": "The Telegram bot username, or null when the bot is not set up."
+          },
+          "ai": {
+            "type": "boolean",
+            "description": "Whether Workers AI is set up. Voice notes and receipt photos need it; typed text falls back to rules."
           }
         },
         "required": [
           "googleSignIn",
           "emailVerificationRequired",
-          "telegramBot"
+          "telegramBot",
+          "ai"
         ]
       },
       "MeResponse": {
@@ -2525,6 +2530,73 @@
         "required": [
           "text"
         ]
+      },
+      "MediaParseResult": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "What the AI heard or read, so the user can check it."
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "ai",
+                  "rules"
+                ],
+                "description": "Whether Workers AI or the rules parser read it."
+              },
+              "aiLimitReached": {
+                "type": "boolean",
+                "description": "True when today's AI allowance is used up and the rules parser answered instead."
+              },
+              "drafts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TransactionDraft"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "source",
+              "aiLimitReached",
+              "drafts"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "VoiceUpload": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "description": "Audio up to 10 MB: audio/webm, audio/ogg, audio/mpeg, audio/mp4, audio/x-m4a, audio/wav, audio/aac."
+      },
+      "ReceiptUpload": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "description": "Image up to 5 MB: image/jpeg, image/png, image/webp."
       },
       "TelegramLinkResponse": {
         "type": "object",
@@ -5583,6 +5655,218 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/voice": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Transcribe a voice note and return transaction drafts to confirm",
+        "description": "Nothing is saved. Needs Workers AI (503 otherwise) and counts as one AI request (429 when the daily allowance is used up).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was heard or read, and drafts to confirm",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaParseResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The upload is too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The upload could not be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Today's AI allowance is used up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "An outside service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A required service is unavailable or not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/receipt": {
+      "post": {
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read a receipt photo and return a transaction draft to confirm",
+        "description": "Nothing is saved. Needs Workers AI (503 otherwise) and counts as one AI request (429 when the daily allowance is used up).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was heard or read, and drafts to confirm",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaParseResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The upload is too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The upload could not be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Today's AI allowance is used up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "An outside service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A required service is unavailable or not configured",
             "content": {
               "application/json": {
                 "schema": {

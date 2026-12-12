@@ -6,7 +6,7 @@ import type { Schemas } from '@/lib/api-types';
 import { recentTransactionsOptions, transactionKeys } from './queries';
 
 /** A transaction changes balances and stats too, so all three are refreshed. */
-const invalidateMoney = (queryClient: QueryClient) =>
+export const invalidateMoney = (queryClient: QueryClient) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
     queryClient.invalidateQueries({ queryKey: accountKeys.all }),

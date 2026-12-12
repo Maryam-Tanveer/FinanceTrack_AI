@@ -37,6 +37,17 @@ App code only ever uses the `AiRunner` interface and `c.env`. Platform details e
 
 The free daily Workers AI allowance is shared between the binding and the REST API.
 
+### Models used
+| Feature | Model | Where it is set |
+|---|---|---|
+| Reading typed messages | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | `backend/src/utils/ai-parse.util.ts` |
+| Voice notes (speech to text) | `@cf/openai/whisper-large-v3-turbo` | `backend/src/utils/ai-media.util.ts` |
+| Receipt photos | `@cf/meta/llama-4-scout-17b-16e-instruct` (vision) | `backend/src/utils/ai-media.util.ts` |
+
+All three were tested live through the binding. Without AI, typed messages still work (rules parser), and the web app hides the voice and photo buttons (`ai: false` in `GET /api/config`).
+
+**Upload sizes.** The API accepts voice notes up to 10 MB and photos up to 5 MB. Vercel functions cap request bodies at about 4.5 MB, which is still enough: the web app shrinks photos to 1600 px JPEG (usually under 500 KB) and stops recording after one minute (about 0.5 MB). Telegram voice notes and photos are downloaded by the server, so this limit does not apply to them.
+
 ## Telegram bot (optional)
 1. In Telegram, open **@BotFather**, send `/newbot` and follow the steps. Copy the token.
 2. Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (without `@`) and `TELEGRAM_WEBHOOK_SECRET` (`openssl rand -hex 32`) on the backend host.

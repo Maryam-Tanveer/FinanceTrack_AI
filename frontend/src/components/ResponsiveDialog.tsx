@@ -8,6 +8,8 @@ interface ResponsiveDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** Extra classes for the desktop dialog, e.g. a wider max-width. */
+  className?: string;
   children: ReactNode;
 }
 
@@ -17,6 +19,7 @@ export const ResponsiveDialog = ({
   onOpenChange,
   title,
   description,
+  className,
   children,
 }: ResponsiveDialogProps) => {
   const isMobile = useIsMobile();
@@ -35,7 +38,7 @@ export const ResponsiveDialog = ({
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent {...(description ? {} : { 'aria-describedby': undefined })}>
+      <DialogContent className={className} {...(description ? {} : { 'aria-describedby': undefined })}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

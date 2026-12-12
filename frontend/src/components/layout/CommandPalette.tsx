@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { LogOut, Monitor, Moon, Plus, Sun } from 'lucide-react';
+import { ListPlus, LogOut, Monitor, Moon, Plus, Sun } from 'lucide-react';
 import { useEffect } from 'react';
 import {
   Command,
@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { NAV_ITEMS } from '@/config/nav.config';
 import type { ThemeMode } from '@/config/appearance.config';
 import { useSignOut, useUpdateSettings } from '@/features/auth/api';
+import { useQuickAdd } from '@/features/quick-add/quick-add-context';
 import { useTransactionDialog } from '@/features/transactions/transaction-dialog-context';
 
 interface CommandPaletteProps {
@@ -30,6 +31,7 @@ const THEME_COMMANDS: readonly { mode: ThemeMode; label: string; icon: typeof Su
 export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
   const navigate = useNavigate();
   const transactionDialog = useTransactionDialog();
+  const quickAdd = useQuickAdd();
   const updateSettings = useUpdateSettings();
   const signOut = useSignOut();
 
@@ -62,9 +64,13 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
           <CommandList>
             <CommandEmpty>Nothing matches.</CommandEmpty>
             <CommandGroup heading="Actions">
-              <CommandItem onSelect={run(() => transactionDialog.open())}>
+              <CommandItem onSelect={run(quickAdd.open)} keywords={['add', 'voice', 'receipt', 'photo']}>
                 <Plus />
-                Add transaction
+                Quick add
+              </CommandItem>
+              <CommandItem onSelect={run(() => transactionDialog.open())} keywords={['form', 'manual']}>
+                <ListPlus />
+                Add with the form
               </CommandItem>
             </CommandGroup>
             <CommandGroup heading="Go to">

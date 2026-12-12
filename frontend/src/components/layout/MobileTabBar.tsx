@@ -1,14 +1,14 @@
 import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { NAV_ITEMS } from '@/config/nav.config';
-import { useTransactionDialog } from '@/features/transactions/transaction-dialog-context';
+import { useQuickAdd } from '@/features/quick-add/quick-add-context';
 
 const tabClass =
   'flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground outline-none focus-visible:text-foreground data-[status=active]:text-foreground';
 
 /** Phone navigation: the main screens with "Add" in the middle. */
 export const MobileTabBar = () => {
-  const transactionDialog = useTransactionDialog();
+  const quickAdd = useQuickAdd();
   const [first, ...rest] = NAV_ITEMS;
   const tabs = (items: readonly (typeof NAV_ITEMS)[number][]) =>
     items.map(({ to, label, icon: Icon }) => (
@@ -27,7 +27,7 @@ export const MobileTabBar = () => {
       <div className="flex flex-1 items-center justify-center">
         <button
           type="button"
-          onClick={() => transactionDialog.open()}
+          onClick={quickAdd.open}
           aria-label="Add transaction"
           className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >

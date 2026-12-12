@@ -12,5 +12,6 @@ export const getPublicConfig = (env: AppBindings) => {
     googleSignIn: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     emailVerificationRequired: env.ENVIRONMENT === 'production',
     telegramBot: isTelegramConfigured(telegram) ? (env.TELEGRAM_BOT_USERNAME ?? null) : null,
+    ai: Boolean(env.AI),
   };
 };
