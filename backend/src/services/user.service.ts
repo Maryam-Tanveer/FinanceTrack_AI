@@ -10,6 +10,7 @@ import {
   updateUserSettings,
   type UserSettingsRecord,
 } from '../models/user-settings.model';
+import { normalizeRaastId } from '../utils/raast.util';
 import type { UpdateSettingsBody } from '../validators/user.validator';
 
 /**
@@ -47,8 +48,9 @@ export const getUserProfile = async (db: Db, userId: string): Promise<UserProfil
 };
 
 /** Turns the API's settings patch into column values (`onboardingCompleted` becomes a timestamp). */
-export const settingsPatch = ({ onboardingCompleted, ...rest }: UpdateSettingsBody, now: Date) => ({
+export const settingsPatch = ({ onboardingCompleted, raastId, ...rest }: UpdateSettingsBody, now: Date) => ({
   ...rest,
+  ...(raastId === undefined ? {} : { raastId: raastId === null ? null : normalizeRaastId(raastId) }),
   ...(onboardingCompleted === undefined ? {} : { onboardingCompletedAt: onboardingCompleted ? now : null }),
 });
 

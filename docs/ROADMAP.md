@@ -76,7 +76,11 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - Goals: progress cards with a plan ("Save Rs 40,000 a month to reach it by Jun 2027"), add or take out money, reached goals marked, archive and delete
   - Bills: monthly cost, due-soon and overdue counts, "Due in 3 days" / "2 days overdue", one-step Pay (logs the expense in the bill's category and moves the due date), pause and resume, delete (logged payments are kept). The dashboard shows upcoming bills
   - Automatic bill logging and reminder messages wait for the daily job in Phase 4, so the form doesn't offer them yet
-- [ ] People (lend/borrow ledger, settle, Raast QR)
+- [x] People: lend/borrow ledger, settle up, payment requests
+  - List with what is owed each way, open balances first; each person has a page with the balance in words ("Ali owes you Rs 5,000"), Lent / Borrowed / Settle up buttons and the full history. Entries are edited from there or from Transactions, which now name the person ("Lent to Ali")
+  - Request: a ready reminder message with the user's Raast ID (mobile number or IBAN, saved in settings as `raastId`), to copy or send on WhatsApp (opens the person's chat when their phone is known)
+  - Archive needs a settled balance, so no debt is hidden; delete only works for someone with no entries
+  - **Raast QR is postponed.** The State Bank's Raast QR layout (the EMVCo merchant fields it uses) is not published in a form we could verify, and a wrong code would send money nowhere or fail at the bank app. Sharing the Raast ID as text works with every bank app today. The QR comes back once the official spec is confirmed
 - [ ] CSV and bank-statement import, export
 
 ### Phase 4: Differentiators

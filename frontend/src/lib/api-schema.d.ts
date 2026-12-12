@@ -2853,6 +2853,7 @@ export interface components {
             /** @enum {string} */
             cornerStyle: "default" | "sharp" | "round";
             emailDigest: boolean;
+            raastId: string | null;
             /**
              * Format: date-time
              * @example 2026-12-11T14:30:00.000Z
@@ -2887,6 +2888,11 @@ export interface components {
             /** @enum {string} */
             cornerStyle?: "default" | "sharp" | "round";
             emailDigest?: boolean;
+            /**
+             * @description A mobile number or IBAN; spaces and dashes are removed. null clears it.
+             * @example 0300 1234567
+             */
+            raastId?: string | null;
             /** @description true marks onboarding as done (now); false resets it. */
             onboardingCompleted?: boolean;
         };

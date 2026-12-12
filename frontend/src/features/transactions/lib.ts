@@ -8,13 +8,49 @@ import type { MoneyTone } from '@/components/Money';
 export type Transaction = Schemas['Transaction'];
 export type TransactionType = Transaction['type'];
 
-/** Types the web form creates in Phase 2; lending and debts come with the People screen. */
+/** Types the main transaction form creates; lending and debts use the person entry form. */
 export const FORM_TYPES = [
   { value: 'EXPENSE', label: 'Expense' },
   { value: 'INCOME', label: 'Income' },
   { value: 'TRANSFER', label: 'Transfer' },
 ] as const;
 export type FormType = (typeof FORM_TYPES)[number]['value'];
+
+/** Money moving between the user and a person. */
+export const PERSON_TYPES = [
+  { value: 'LEND', label: 'Lent' },
+  { value: 'BORROW', label: 'Borrowed' },
+  { value: 'DEBT_COLLECTED', label: 'Got back' },
+  { value: 'DEBT_REPAID', label: 'Paid back' },
+] as const;
+export type PersonType = (typeof PERSON_TYPES)[number]['value'];
+
+export const isPersonType = (type: TransactionType): type is PersonType =>
+  PERSON_TYPES.some((option) => option.value === type);
+
+/** "Lent to Ali", "Ali paid you back": a person entry described in a few words. */
+export const personEntryLabel = (type: PersonType, name: string): string => {
+  switch (type) {
+    case 'LEND':
+      return `Lent to ${name}`;
+    case 'BORROW':
+      return `Borrowed from ${name}`;
+    case 'DEBT_COLLECTED':
+      return `${name} paid you back`;
+    case 'DEBT_REPAID':
+      return `Paid ${name} back`;
+  }
+};
+
+/** What a row calls a transaction when it has no note: category, transfer, or the person entry. */
+export const transactionTitle = (
+  transaction: Pick<Transaction, 'type'>,
+  names: { category?: string; person?: string },
+): string => {
+  if (transaction.type === 'TRANSFER') return 'Transfer';
+  if (isPersonType(transaction.type) && names.person) return personEntryLabel(transaction.type, names.person);
+  return names.category ?? TYPE_LABELS[transaction.type];
+};
 
 export const TYPE_LABELS: Record<TransactionType, string> = {
   EXPENSE: 'Expense',

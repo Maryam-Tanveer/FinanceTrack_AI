@@ -5,7 +5,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAccounts } from '@/features/accounts/api';
 import { useMe } from '@/features/auth/api';
 import { useCategories } from '@/features/categories/api';
-import { isFormType, TYPE_LABELS } from '../lib';
+import { usePersons } from '@/features/persons/api';
+import { PersonEntryForm } from '@/features/persons/components/PersonEntryForm';
+import { isFormType, isPersonType } from '../lib';
 import type { TransactionDialogOptions } from '../transaction-dialog-context';
 import { TransactionForm } from './TransactionForm';
 
@@ -21,30 +23,34 @@ export const TransactionDialog = ({
   transaction,
   type,
   accountId,
+  personId,
+  amount,
 }: TransactionDialogProps) => {
   const me = useMe();
   const accounts = useAccounts();
   const categories = useCategories();
+  const persons = usePersons();
   const activeAccounts = accounts.data?.data.filter((account) => !account.archivedAt) ?? [];
   const close = () => onOpenChange(false);
+  const personType = transaction ? transaction.type : type;
+  const isPersonEntry = personType !== undefined && isPersonType(personType);
+  // An archived person stays selectable on their own old entries.
+  const pickablePersons =
+    persons.data?.data.filter((person) => !person.archivedAt || person.id === transaction?.personId) ?? [];
+  const noun = isPersonEntry ? 'entry' : 'transaction';
 
   return (
     <ResponsiveDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={transaction ? 'Edit transaction' : 'Add transaction'}
+      title={transaction ? `Edit ${noun}` : `Add ${noun}`}
     >
-      {accounts.isPending || categories.isPending ? (
+      {accounts.isPending || categories.isPending || persons.isPending ? (
         <div className="grid gap-4" aria-busy>
           <Skeleton className="h-8" />
           <Skeleton className="h-9" />
           <Skeleton className="h-9" />
         </div>
-      ) : transaction && !isFormType(transaction.type) ? (
-        <p className="text-sm text-muted-foreground">
-          {TYPE_LABELS[transaction.type]} entries are edited from the People screen, which arrives in the next
-          update.
-        </p>
       ) : activeAccounts.length === 0 ? (
         <div className="grid gap-4">
           <p className="text-sm text-muted-foreground">Add an account first, then record its transactions.</p>
@@ -52,6 +58,18 @@ export const TransactionDialog = ({
             <Link to="/accounts">Go to accounts</Link>
           </Button>
         </div>
+      ) : isPersonEntry ? (
+        <PersonEntryForm
+          key={transaction?.id ?? `new-${personType}-${personId ?? ''}-${amount ?? ''}`}
+          persons={pickablePersons}
+          accounts={activeAccounts}
+          timezone={me.settings.timezone}
+          currency={me.settings.currency}
+          transaction={transaction}
+          start={{ type: personType, personId, accountId, amount }}
+          onDone={close}
+          onCancel={close}
+        />
       ) : (
         <TransactionForm
           // Remounting resets the form for each transaction.
@@ -61,7 +79,7 @@ export const TransactionDialog = ({
           timezone={me.settings.timezone}
           currency={me.settings.currency}
           transaction={transaction}
-          initialType={type}
+          initialType={type && isFormType(type) ? type : undefined}
           initialAccountId={accountId}
           onDone={close}
           onCancel={close}

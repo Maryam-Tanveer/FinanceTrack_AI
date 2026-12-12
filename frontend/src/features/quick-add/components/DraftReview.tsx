@@ -8,7 +8,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useAccounts } from '@/features/accounts/api';
 import { useMe } from '@/features/auth/api';
 import { useCategories } from '@/features/categories/api';
-import { usePersons } from '@/features/persons/api';
+import { useActivePersons } from '@/features/persons/api';
 import { errorMessage } from '@/lib/api-error';
 import type { Schemas } from '@/lib/api-types';
 import { useSaveDrafts } from '../api';
@@ -32,7 +32,7 @@ const HEARD_LABEL: Record<QuickAddSource, string> = {
 export const DraftReview = (props: DraftReviewProps) => {
   const accounts = useAccounts();
   const categories = useCategories();
-  const persons = usePersons();
+  const persons = useActivePersons();
 
   if (accounts.isPending || categories.isPending || persons.isPending) {
     return (

@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccounts } from '@/features/accounts/api';
 import { useCategories } from '@/features/categories/api';
+import { usePersons } from '@/features/persons/api';
 import { useRecentTransactions } from '@/features/transactions/api';
 import { TransactionRow } from '@/features/transactions/components/TransactionRow';
 import { byId } from '@/lib/collections';
@@ -15,9 +16,11 @@ export const RecentTransactions = ({ timezone }: { timezone: string }) => {
   const transactions = useRecentTransactions(6);
   const accounts = useAccounts(true);
   const categories = useCategories();
+  const persons = usePersons();
   const transactionDialog = useTransactionDialog();
   const accountsById = byId(accounts.data?.data ?? []);
   const categoriesById = byId(categories.data ?? []);
+  const personsById = byId(persons.data?.data ?? []);
 
   return (
     <Card className="flex flex-col">
@@ -56,6 +59,7 @@ export const RecentTransactions = ({ timezone }: { timezone: string }) => {
                   toAccountName={
                     transaction.toAccountId ? accountsById.get(transaction.toAccountId)?.name : undefined
                   }
+                  personName={transaction.personId ? personsById.get(transaction.personId)?.name : undefined}
                   timezone={timezone}
                   onSelect={() => transactionDialog.open({ transaction })}
                 />

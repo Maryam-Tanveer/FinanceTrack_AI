@@ -15,4 +15,12 @@ describe('settingsPatch', () => {
     expect(settingsPatch({ onboardingCompleted: true }, now)).toEqual({ onboardingCompletedAt: now });
     expect(settingsPatch({ onboardingCompleted: false }, now)).toEqual({ onboardingCompletedAt: null });
   });
+
+  it('normalizes a Raast ID, or clears it', () => {
+    expect(settingsPatch({ raastId: '+92 300-1234567' }, now)).toEqual({ raastId: '03001234567' });
+    expect(settingsPatch({ raastId: 'pk36 scbl 0000 0011 2345 6702' }, now)).toEqual({
+      raastId: 'PK36SCBL0000001123456702',
+    });
+    expect(settingsPatch({ raastId: null }, now)).toEqual({ raastId: null });
+  });
 });

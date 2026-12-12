@@ -1,6 +1,7 @@
 import { z } from '@hono/zod-openapi';
 import { ACCENT_PRESETS, CORNER_PRESETS, THEME_MODES } from '../config/constants';
 import { resolveTimezone } from '../utils/date.util';
+import { isRaastId, normalizeRaastId } from '../utils/raast.util';
 import { CurrencySchema, DateTimeSchema } from './common.validator';
 
 export const UserSettingsSchema = z
@@ -12,6 +13,7 @@ export const UserSettingsSchema = z
     accentColor: z.enum(ACCENT_PRESETS),
     cornerStyle: z.enum(CORNER_PRESETS),
     emailDigest: z.boolean(),
+    raastId: z.string().nullable(),
     onboardingCompletedAt: DateTimeSchema.nullable(),
   })
   .openapi('UserSettings');
@@ -40,6 +42,19 @@ const TimezoneSchema = z
   .refine((value) => resolveTimezone(value, '') === value, 'Use an IANA timezone, e.g. Asia/Karachi.')
   .openapi({ example: 'Asia/Karachi' });
 
+const RaastIdSchema = z
+  .string()
+  .max(40)
+  .refine(
+    (value) => isRaastId(normalizeRaastId(value)),
+    'Use your Raast-linked mobile number (03XX XXXXXXX) or IBAN (PK…).',
+  )
+  .nullable()
+  .openapi({
+    example: '0300 1234567',
+    description: 'A mobile number or IBAN; spaces and dashes are removed. null clears it.',
+  });
+
 export const UpdateSettingsBodySchema = z
   .object({
     currency: CurrencySchema,
@@ -48,6 +63,7 @@ export const UpdateSettingsBodySchema = z
     accentColor: z.enum(ACCENT_PRESETS),
     cornerStyle: z.enum(CORNER_PRESETS),
     emailDigest: z.boolean(),
+    raastId: RaastIdSchema,
     onboardingCompleted: z
       .boolean()
       .openapi({ description: 'true marks onboarding as done (now); false resets it.' }),
