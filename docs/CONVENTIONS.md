@@ -26,7 +26,7 @@ docs/      roadmap, design system, deployment, these conventions
 | Routing | TanStack Router (file-based, type-safe search params) |
 | Server state | TanStack Query (all API data). No server data in global stores. |
 | Forms | react-hook-form + zod (schemas owned by the frontend) |
-| Tables | TanStack Table |
+| Tables | Semantic `<table>` while lists are server-sorted and cursor-paged (client sorting would only sort the loaded page); TanStack Table when a screen needs client-side sorting or column controls |
 | Toasts | Sonner |
 | Command palette / drawers | cmdk / vaul |
 | Charts | Recharts, wrapped in our own responsive chart components (`components/charts/`) |
@@ -50,7 +50,8 @@ features/<domain>/ e.g. transactions, accounts, budgets, groups, kameti
 components/charts/ chart wrappers over Recharts (CashflowChart, CategoryDonut…)
 components/ui/     primitives (Button, Input, Dialog…), mostly shadcn, customized
 components/        shared composites (Money, PageHeader, EmptyState, DataTable, StatCard)
-lib/               api client, auth client, cn, formatters
+hooks/             small React hooks (media queries, element size, debounce)
+lib/               api client, auth client, cn, money, dates
 styles/theme.css   THE token file (see DESIGN_SYSTEM.md)
 config/            appearance presets, nav, feature flags
 ```

@@ -51,11 +51,11 @@ There are three layers. **Only layer 3 is used in components.**
 | `destructive` | Delete and danger only |
 | `success`, `warning`, `info` | Status badges, alerts |
 | `income`, `expense`, `transfer` | Money direction (expense is neutral by default) |
-| `chart-1` … `chart-5` | Data viz series, derived from the accent |
+| `chart-1` … `chart-5` | Categorical data-viz series in a fixed, color-blind-validated order. Single-series charts use `primary` |
 | `--radius` | Base corner radius; `sm/md/lg` derive from it |
 
 ### Making the brand color a one-line change
-The accent is defined by **two numbers** (hue and chroma). Every accent-derived token (`primary`, `ring`, `chart-*`, `sidebar-primary`) is computed from them, separately for light and dark mode:
+The accent is defined by **two numbers** (hue and chroma). Every accent-derived token (`primary`, `ring`, `sidebar-primary`) is computed from them, separately for light and dark mode:
 
 ```css
 :root {
@@ -108,10 +108,10 @@ Users personalize the app from **Settings → Appearance**. They choose from cur
 - Toasts use **Sonner**, placed bottom-right on desktop and top on mobile. Destructive actions get an **Undo** in the toast instead of a confirmation dialog where possible.
 
 ## 6. Charts
-Charts are built on **Recharts**, wrapped in our own chart components in `components/charts/` (`CashflowChart`, `CategoryDonut`, `TrendSparkline`, `BalanceChart`…). Screens never use Recharts directly. Each wrapper owns its colors, tooltip, axes, empty and loading states, so every chart in the app looks the same. The rules:
+Charts are built on **Recharts**, wrapped in our own chart components in `components/charts/` (`CashflowChart` today; `TrendSparkline`, `BalanceChart`… as screens need them). Screens never use Recharts directly. Each wrapper owns its colors, tooltip, axes, empty and loading states, so every chart in the app looks the same. The rules:
 - **Responsive.** Charts fill their container (`ResponsiveContainer`) and adapt to its width, not the window's. On narrow widths they drop gridlines, show fewer axis ticks (e.g. every other day) and switch long legends to a list under the chart. Touch: the tooltip follows the finger and the chart doesn't block page scrolling.
-- Colored only from `chart-*` tokens, so charts follow the accent and dark mode.
-- No 3D, no pie charts with more than 5 slices (smaller slices merge into "Other"); prefer bars.
+- Colored only from tokens: one series uses `primary` (follows the accent), income/expense use `income` and a neutral, and categorical series use `chart-1…5` in order. The categorical set is fixed (not derived from the accent) because hue rotations of some accents failed color-blind separation checks; it was validated in both modes. Light-mode categorical colors sit below 3:1 on the canvas, so categorical charts always show labelled values beside them.
+- No 3D, no pie charts with more than 5 slices (smaller slices merge into "Other"); prefer bars. Spending by category is a ranked list with one-color share bars, so names and amounts are always readable.
 - Axis labels in `muted-foreground`; money on axes is abbreviated (Rs 45k), and tooltips show full formatted money.
 - Empty data shows an empty state, not a flat line at zero.
 - They respect `prefers-reduced-motion` (no entry animation).

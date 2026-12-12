@@ -1,15 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PageHeader } from '@/components/PageHeader';
-import { useMe } from '@/features/auth/api';
+import { Dashboard } from '@/features/dashboard/components/Dashboard';
 
 export const Route = createFileRoute('/_app/dashboard')({
   head: () => ({ meta: [{ title: 'Dashboard · FinTrack' }] }),
-  component: DashboardPage,
+  component: Dashboard,
 });
-
-function DashboardPage() {
-  const me = useMe();
-  return (
-    <PageHeader title={`Hi, ${me.name.split(' ')[0] ?? me.name}`} description="Your money at a glance." />
-  );
-}
