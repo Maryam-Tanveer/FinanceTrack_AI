@@ -21,6 +21,7 @@ import { Route as AppBudgetsRouteImport } from './routes/_app/budgets'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppGoalsRouteImport } from './routes/_app/goals'
 import { Route as AppImportRouteImport } from './routes/_app/import'
+import { Route as AppInsightsRouteImport } from './routes/_app/insights'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppTransactionsRouteImport } from './routes/_app/transactions'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
@@ -98,6 +99,11 @@ const AppGoalsRoute = AppGoalsRouteImport.update({
 const AppImportRoute = AppImportRouteImport.update({
   id: '/import',
   path: '/import',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInsightsRoute = AppInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -213,6 +219,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AppDashboardRoute
   '/goals': typeof AppGoalsRoute
   '/import': typeof AppImportRoute
+  '/insights': typeof AppInsightsRoute
   '/settings': typeof AppSettingsRouteWithChildren
   '/transactions': typeof AppTransactionsRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AppDashboardRoute
   '/goals': typeof AppGoalsRoute
   '/import': typeof AppImportRoute
+  '/insights': typeof AppInsightsRoute
   '/transactions': typeof AppTransactionsRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/sign-in': typeof AuthSignInRoute
@@ -279,6 +287,7 @@ export interface FileRoutesById {
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/goals': typeof AppGoalsRoute
   '/_app/import': typeof AppImportRoute
+  '/_app/insights': typeof AppInsightsRoute
   '/_app/settings': typeof AppSettingsRouteWithChildren
   '/_app/transactions': typeof AppTransactionsRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -313,6 +322,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/goals'
     | '/import'
+    | '/insights'
     | '/settings'
     | '/transactions'
     | '/forgot-password'
@@ -345,6 +355,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/goals'
     | '/import'
+    | '/insights'
     | '/transactions'
     | '/forgot-password'
     | '/sign-in'
@@ -378,6 +389,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard'
     | '/_app/goals'
     | '/_app/import'
+    | '/_app/insights'
     | '/_app/settings'
     | '/_app/transactions'
     | '/_auth/forgot-password'
@@ -493,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/import'
       fullPath: '/import'
       preLoaderRoute: typeof AppImportRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/insights': {
+      id: '/_app/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof AppInsightsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -669,6 +688,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppGoalsRoute: typeof AppGoalsRoute
   AppImportRoute: typeof AppImportRoute
+  AppInsightsRoute: typeof AppInsightsRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppTransactionsRoute: typeof AppTransactionsRoute
   AppGroupsGroupIdRoute: typeof AppGroupsGroupIdRoute
@@ -688,6 +708,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppGoalsRoute: AppGoalsRoute,
   AppImportRoute: AppImportRoute,
+  AppInsightsRoute: AppInsightsRoute,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppTransactionsRoute: AppTransactionsRoute,
   AppGroupsGroupIdRoute: AppGroupsGroupIdRoute,

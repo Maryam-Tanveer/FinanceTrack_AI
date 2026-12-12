@@ -4246,6 +4246,294 @@
         ],
         "description": "Image up to 5 MB: image/jpeg, image/png, image/webp."
       },
+      "Insights": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "today": {
+                "type": "string",
+                "format": "date",
+                "example": "2027-06-30"
+              },
+              "balance": {
+                "type": "integer",
+                "description": "Everything in the user's accounts, in their currency."
+              },
+              "thisMonth": {
+                "type": "object",
+                "properties": {
+                  "income": {
+                    "type": "integer"
+                  },
+                  "expense": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "income",
+                  "expense"
+                ]
+              },
+              "averages": {
+                "type": "object",
+                "properties": {
+                  "income": {
+                    "type": "integer"
+                  },
+                  "expense": {
+                    "type": "integer"
+                  },
+                  "months": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "income",
+                  "expense",
+                  "months"
+                ],
+                "description": "Average month over the last three complete months with activity."
+              },
+              "runwayMonths": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "How long the balance would last at the usual spending."
+              },
+              "health": {
+                "type": "object",
+                "properties": {
+                  "score": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "parts": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/HealthPart"
+                    }
+                  }
+                },
+                "required": [
+                  "score",
+                  "label",
+                  "parts"
+                ]
+              },
+              "forecast": {
+                "type": "object",
+                "properties": {
+                  "points": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "example": "2027-06-30"
+                        },
+                        "balance": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "balance"
+                      ]
+                    }
+                  },
+                  "bills": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "example": "2027-06-30"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "name",
+                        "amount"
+                      ]
+                    }
+                  },
+                  "lowest": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2027-06-30"
+                      },
+                      "balance": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "balance"
+                    ]
+                  },
+                  "end": {
+                    "type": "integer"
+                  },
+                  "dailySpending": {
+                    "type": "integer"
+                  },
+                  "dailyIncome": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "points",
+                  "bills",
+                  "lowest",
+                  "end",
+                  "dailySpending",
+                  "dailyIncome"
+                ]
+              }
+            },
+            "required": [
+              "currency",
+              "today",
+              "balance",
+              "thisMonth",
+              "averages",
+              "runwayMonths",
+              "health",
+              "forecast"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "HealthPart": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "savings",
+              "emergency",
+              "budgets",
+              "bills",
+              "debt"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "weight": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "tip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "score",
+          "weight",
+          "detail",
+          "tip"
+        ]
+      },
+      "AskInsightAnswer": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "answer"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AskInsight": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "Where did most of my money go this month?"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ]
+            },
+            "maxItems": 12,
+            "description": "Earlier questions and answers in this conversation, oldest first."
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
       "TelegramLinkResponse": {
         "type": "object",
         "properties": {
@@ -10544,6 +10832,126 @@
           },
           "422": {
             "description": "The upload could not be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Today's AI allowance is used up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "An outside service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A required service is unavailable or not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/insights": {
+      "get": {
+        "tags": [
+          "Insights"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Financial health score, runway and a 30-day balance forecast",
+        "responses": {
+          "200": {
+            "description": "Insights",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Insights"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/insights/ask": {
+      "post": {
+        "tags": [
+          "Insights"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Ask a question about your own money (Workers AI; counts toward the daily AI allowance)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskInsight"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskInsightAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {

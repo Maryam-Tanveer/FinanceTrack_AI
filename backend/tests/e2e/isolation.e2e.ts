@@ -299,6 +299,7 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
       '/me/export',
       '/groups?includeArchived=true',
       '/kametis',
+      '/insights',
     ];
     for (const path of listPaths) {
       const response = await bob.request('GET', path);
