@@ -29,6 +29,17 @@ npm run dev:node                 # Node.js runtime
 
 Check it's running: `GET http://localhost:8787/api/health`.
 
+## Getting started (web app)
+
+```bash
+cd frontend
+npm install
+cp .env.example .env             # the defaults work locally
+npm run dev                      # http://localhost:5173, with /api forwarded to the backend
+```
+
+See [frontend/README.md](frontend/README.md) for its scripts.
+
 | Script | What it does |
 |---|---|
 | `npm run typecheck` | TypeScript check |

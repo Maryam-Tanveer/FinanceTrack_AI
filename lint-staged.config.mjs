@@ -1,6 +1,6 @@
 /**
  * Pre-commit checks. Each project is linted and formatted with its own tooling.
- * Legacy and generated backend code is skipped (it is replaced in Phase 1).
+ * Generated code is skipped. frontend/ has its own lint-staged.config.mjs, which runs from there.
  */
 const BACKEND_SKIPPED = /\/backend\/(src\/legacy|src\/generated|scripts)\/|package-lock\.json$/;
 

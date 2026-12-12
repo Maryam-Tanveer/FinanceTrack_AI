@@ -210,9 +210,9 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
     expect(await snapshot(alice)).toEqual(before);
   });
 
-  it('requires a session everywhere except health, docs and the Telegram webhook', async () => {
+  it('requires a session everywhere except health, public config, docs and the Telegram webhook', async () => {
     const guest = anonymous();
-    const open = new Set(['/health', '/openapi.json', '/docs']);
+    const open = new Set(['/health', '/config', '/openapi.json', '/docs']);
     for (const [path, operations] of Object.entries(paths)) {
       if (open.has(path) || path.startsWith('/auth')) continue;
       for (const method of Object.keys(operations)) {

@@ -7,6 +7,7 @@ import { aiRoutes } from './ai.routes';
 import { billRoutes } from './bill.routes';
 import { budgetRoutes } from './budget.routes';
 import { authRoutes } from './auth.routes';
+import { configRoutes } from './config.routes';
 import { categoryRoutes } from './category.routes';
 import { goalRoutes } from './goal.routes';
 import { healthRoutes } from './health.routes';
@@ -29,6 +30,7 @@ apiRoutes.openAPIRegistry.registerComponent('securitySchemes', 'sessionCookie', 
 
 // Public: no database or session needed.
 apiRoutes.route('/health', healthRoutes);
+apiRoutes.route('/config', configRoutes);
 apiRoutes.doc31('/openapi.json', {
   openapi: '3.1.0',
   info: {

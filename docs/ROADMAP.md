@@ -54,10 +54,11 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [x] Tests: money math and parser fallback (Vitest), plus an end-to-end tenant isolation suite (`npm run test:e2e`). It probes every `/{id}` endpoint from the OpenAPI spec with another user's ids (404), checks lists and stats for leaks, cross-user references (accounts, categories, people in transactions, budgets and bills) and that every endpoint needs a session. Passes on Workers and Node
 
 ### Phase 2: App shell and core
-- [ ] Theme tokens, appearance presets, no-flash theme script
-- [ ] Auth screens: sign in, sign up, verify email, forgot and reset password
-- [ ] Onboarding wizard: currency/timezone → accounts and opening balances → optional budget or goal
-- [ ] App shell: sidebar, mobile tab bar, ⌘K command palette, user menu
+- [x] Frontend project: React 19, Vite 8, Tailwind v4, TanStack Router (file routes) and Query, typed API client generated from the backend's OpenAPI spec (`openapi.json` → `npm run api:generate`), ESLint rules that block raw colors, cross-imports and direct Recharts use
+- [x] Theme tokens in `styles/theme.css` (OKLCH, brand = two numbers), accent and corner presets, light/dark/system, no-flash script in `index.html`. A unit test checks WCAG AA contrast for every preset in both modes
+- [x] Auth screens: sign in, sign up, verify email, forgot and reset password, Google button (shown only when the server has Google credentials, via `GET /api/config`)
+- [x] Onboarding wizard: currency/timezone → accounts and opening balances → optional savings goal (`PATCH /api/me/settings` stores preferences and completion). Safe to retry: accounts already saved are skipped
+- [ ] App shell: sidebar, mobile tab bar, ⌘K command palette, user menu (user menu with theme switch and sign-out done)
 - [ ] Chart components on Recharts (responsive, token-colored)
 - [ ] Dashboard, Transactions (table, filters, edit, delete with undo), Accounts (and transfers)
 

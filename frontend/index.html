@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="FinTrack AI: track spending, budgets and goals in PKR. Add expenses in English or Roman Urdu."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>FinTrack AI</title>
+    <!--
+      Applies the saved appearance before the app loads, so there is no flash of the wrong theme.
+      Keep the storage key and attributes in step with src/lib/appearance.ts.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('fintrack.appearance') || '{}');
+          var root = document.documentElement;
+          var mode = saved.mode || 'SYSTEM';
+          var dark =
+            mode === 'DARK' || (mode === 'SYSTEM' && matchMedia('(prefers-color-scheme: dark)').matches);
+          root.classList.toggle('dark', dark);
+          if (saved.accent && saved.accent !== 'evergreen') root.dataset.accent = saved.accent;
+          if (saved.corners && saved.corners !== 'default') root.dataset.radius = saved.corners;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

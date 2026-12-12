@@ -1,0 +1,6 @@
+import { LoaderCircle } from 'lucide-react';
+import { cn } from '@/lib/cn';
+
+export const Spinner = ({ className }: { className?: string }) => (
+  <LoaderCircle aria-hidden className={cn('size-4 animate-spin', className)} strokeWidth={1.75} />
+);

@@ -60,4 +60,24 @@ To test the bot locally, expose the dev server over https (for example `cloudfla
 The Vercel setup (function entry, `vercel.json`, cron) is added when we first deploy there.
 
 ## Frontend
-The frontend is a static Vite build and deploys to either Cloudflare (Workers static assets) or Vercel. It only needs the backend's public URL (`VITE_API_URL`). If the two run on different domains, the backend's CORS and auth cookie settings must allow the frontend origin; this is configured in Phase 1.
+The frontend is a static Vite build (`npm run build` → `frontend/dist`). It deploys to Cloudflare Pages or Vercel; the SPA fallback that makes deep links like `/transactions` work is already in the repo (`public/_redirects` for Cloudflare, `vercel.json` for Vercel).
+
+### Where the API lives: keep the session cookie first-party
+Sign-in uses an HTTP-only session cookie set by the backend. Browsers increasingly block cookies between unrelated sites, so **the web app and the API must be on the same site**. Two setups work:
+
+**A. Rewrite `/api` on the frontend host (recommended; works on free domains).** Leave `VITE_API_URL` empty, so the app calls `/api/...` on its own origin, and let the host forward those requests to the backend:
+- **Vercel:** add this rule in front of the existing one in `frontend/vercel.json`:
+  `{ "source": "/api/:path*", "destination": "https://<your-backend>/api/:path*" }`
+- **Cloudflare:** put the app and the API behind one hostname with a Workers route for `/api/*`, or use a custom domain as in setup B.
+
+On the backend, set `BETTER_AUTH_URL` to the **web app's** origin (cookies and the Google callback then live there) and `FRONTEND_URL` to the same origin. Register `<web app origin>/api/auth/callback/google` as the Google redirect URI.
+
+**B. One domain, two subdomains.** For example `app.yourdomain.com` (web) and `api.yourdomain.com` (backend). Set `VITE_API_URL=https://api.yourdomain.com` at build time, `FRONTEND_URL=https://app.yourdomain.com` and `BETTER_AUTH_URL=https://api.yourdomain.com` on the backend. Both are the same site, so the cookie is accepted.
+
+Do **not** pair `*.pages.dev` with `*.workers.dev` (or `*.vercel.app` with another `*.vercel.app`): each is its own site, so sign-in appears to work and then the session cookie is dropped.
+
+### Local development
+`cd frontend && npm run dev` serves the app on http://localhost:5173 and forwards `/api` to `DEV_API_PROXY_TARGET` (default http://localhost:8787, the backend's `npm run dev`). This is setup A, so local behavior matches production.
+
+### Environment variables
+See `frontend/.env.example`. Only `VITE_*` variables reach the browser, and all of them are public.
