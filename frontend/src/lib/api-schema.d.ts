@@ -143,6 +143,65 @@ export interface paths {
         };
         trace?: never;
     };
+    "/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download everything the user has stored as one JSON file */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Profile, settings, accounts, categories, transactions, budgets, goals, bills, reminders and people. Amounts are in paisa. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            format: "fintrack-backup";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many transactions for one file */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts": {
         parameters: {
             query?: never;
@@ -2994,7 +3053,10 @@ export interface components {
             accentColor: "evergreen" | "ocean" | "indigo" | "amber" | "rose" | "graphite";
             /** @enum {string} */
             cornerStyle: "default" | "sharp" | "round";
+            /** @description Weekly summary email. */
             emailDigest: boolean;
+            /** @description Bill and personal reminders by email. */
+            emailReminders: boolean;
             raastId: string | null;
             /**
              * Format: date-time
@@ -3030,6 +3092,7 @@ export interface components {
             /** @enum {string} */
             cornerStyle?: "default" | "sharp" | "round";
             emailDigest?: boolean;
+            emailReminders?: boolean;
             /**
              * @description A mobile number or IBAN; spaces and dashes are removed. null clears it.
              * @example 0300 1234567

@@ -1,5 +1,5 @@
-import { useNavigate } from '@tanstack/react-router';
-import { LogOut } from 'lucide-react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { LogOut, Settings } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useMe, useSignOut } from '@/features/auth/api';
-import { ThemeModeMenu } from '@/features/settings/ThemeModeMenu';
+import { ThemeModeMenu } from '@/features/settings/components/ThemeModeMenu';
 
 export const UserMenu = () => {
   const me = useMe();
@@ -33,6 +33,12 @@ export const UserMenu = () => {
           <span className="truncate text-xs font-normal text-muted-foreground">{me.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/settings/profile">
+            <Settings />
+            Settings
+          </Link>
+        </DropdownMenuItem>
         <ThemeModeMenu mode={me.settings.themeMode} />
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={handleSignOut}>

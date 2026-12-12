@@ -28,6 +28,22 @@ export const resetPasswordSchema = z
     path: ['confirm'],
   });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Enter your current password.'),
+    newPassword,
+    confirm: z.string(),
+  })
+  .refine((values) => values.newPassword === values.confirm, {
+    message: 'The passwords do not match.',
+    path: ['confirm'],
+  })
+  .refine((values) => values.newPassword !== values.currentPassword, {
+    message: 'Choose a password different from the current one.',
+    path: ['newPassword'],
+  });
+
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
@@ -42,6 +58,10 @@ const AUTH_MESSAGES: Record<string, string> = {
   PASSWORD_TOO_SHORT: `Use at least ${MIN_PASSWORD_LENGTH} characters.`,
   INVALID_TOKEN: 'This link is invalid or has already been used.',
   TOKEN_EXPIRED: 'This link has expired. Request a new one.',
+  INVALID_PASSWORD: 'That password is not right.',
+  PASSWORD_TOO_LONG: 'Use 128 characters or fewer.',
+  SESSION_EXPIRED: 'For your safety, sign out and sign in again, then try once more.',
+  CREDENTIAL_ACCOUNT_NOT_FOUND: 'This account signs in with Google and has no password.',
 };
 
 export interface AuthErrorLike {
