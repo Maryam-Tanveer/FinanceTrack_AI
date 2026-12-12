@@ -5338,6 +5338,136 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Financial health score, runway and a 30-day balance forecast */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Insights */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Insights"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insights/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask a question about your own money (Workers AI; counts toward the daily AI allowance) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AskInsight"];
+                };
+            };
+            responses: {
+                /** @description Answer */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AskInsightAnswer"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Today's AI allowance is used up */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description An outside service failed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description A required service is unavailable or not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/telegram/link": {
         parameters: {
             query?: never;
@@ -7023,6 +7153,89 @@ export interface components {
         ReceiptUpload: {
             /** Format: binary */
             file: string;
+        };
+        Insights: {
+            data: {
+                currency: string;
+                /**
+                 * Format: date
+                 * @example 2027-06-30
+                 */
+                today: string;
+                /** @description Everything in the user's accounts, in their currency. */
+                balance: number;
+                thisMonth: {
+                    income: number;
+                    expense: number;
+                };
+                /** @description Average month over the last three complete months with activity. */
+                averages: {
+                    income: number;
+                    expense: number;
+                    months: number;
+                };
+                /** @description How long the balance would last at the usual spending. */
+                runwayMonths: number | null;
+                health: {
+                    score: number | null;
+                    label: string;
+                    parts: components["schemas"]["HealthPart"][];
+                };
+                forecast: {
+                    points: {
+                        /**
+                         * Format: date
+                         * @example 2027-06-30
+                         */
+                        date: string;
+                        balance: number;
+                    }[];
+                    bills: {
+                        /**
+                         * Format: date
+                         * @example 2027-06-30
+                         */
+                        date: string;
+                        name: string;
+                        amount: number;
+                    }[];
+                    lowest: {
+                        /**
+                         * Format: date
+                         * @example 2027-06-30
+                         */
+                        date: string;
+                        balance: number;
+                    };
+                    end: number;
+                    dailySpending: number;
+                    dailyIncome: number;
+                };
+            };
+        };
+        HealthPart: {
+            /** @enum {string} */
+            key: "savings" | "emergency" | "budgets" | "bills" | "debt";
+            label: string;
+            score: number;
+            weight: number;
+            detail: string;
+            tip: string | null;
+        };
+        AskInsightAnswer: {
+            data: {
+                answer: string;
+            };
+        };
+        AskInsight: {
+            /** @example Where did most of my money go this month? */
+            question: string;
+            /** @description Earlier questions and answers in this conversation, oldest first. */
+            history?: {
+                /** @enum {string} */
+                role: "user" | "assistant";
+                content: string;
+            }[];
         };
         TelegramLinkResponse: {
             data: components["schemas"]["TelegramLink"];

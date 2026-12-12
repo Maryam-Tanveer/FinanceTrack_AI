@@ -3,6 +3,7 @@ import {
   CalendarClock,
   HandCoins,
   LayoutDashboard,
+  Lightbulb,
   PiggyBank,
   Settings,
   Target,
@@ -15,6 +16,7 @@ import {
 export interface NavItem {
   to:
     | '/dashboard'
+    | '/insights'
     | '/transactions'
     | '/accounts'
     | '/budgets'
@@ -34,6 +36,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, onTabBar: true },
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight, onTabBar: true },
+  { to: '/insights', label: 'Insights', icon: Lightbulb, onTabBar: false },
   { to: '/accounts', label: 'Accounts', icon: Wallet, onTabBar: false },
   { to: '/budgets', label: 'Budgets', icon: PiggyBank, onTabBar: true },
   { to: '/goals', label: 'Goals', icon: Target, onTabBar: false },

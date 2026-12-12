@@ -87,7 +87,7 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - `POST /api/transactions/import` first runs as a dry run: it suggests a category from each description (the same keywords as Quick add) and flags rows the account already has (same type, amount and day). Those come unticked. The real run saves the ticked rows into one account in batches of 1,000, each all or nothing, with source `IMPORT`
   - Lines that can't be read (bad dates, no amount, transfers in our export) are listed with the reason and left out. Excel files can be saved as CSV first
 
-### Phase 4: Differentiators
+### Phase 4: Differentiators ✅
 - [x] Groups and bill splitting: invite links, shares, settle up, simplified debts
   - `/groups` lists every group with what the user gets back or owes in it. A group page has Activity (expenses and payments), Balances ("who pays whom", each with Record) and Members
   - Expenses split equally, by exact amounts, by percentages (stored in hundredths, so 33.33% is exact) or by shares. Shares always add up to the expense to the paisa: leftover paisa go to the largest remainders. What was typed is stored with each share, so an edit reopens the split as entered. The form shows what is left to assign as you type
@@ -102,7 +102,10 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - Per round: a member marks their own payment, which waits for the organizer to confirm; the organizer can record and undo payments and hands over each pot. The kameti finishes with the last payout (which can be undone)
   - Once money has moved, the people, amount and dates are fixed; turns not yet taken can still be swapped. A running kameti has to be cancelled before it can be deleted
   - When the organizer deletes their account, the kameti goes to the next member with an account and their payments stay (`createdById` and `recordedById` became nullable). Outsiders get 404 everywhere (isolation e2e); `tests/e2e/kameti.e2e.ts` covers the rest
-- [ ] Insights: AI chat over your data, health score, runway, cash-flow forecast
+- [x] Insights: AI chat over your data, health score, runway, cash-flow forecast
+  - `/insights` (`GET /api/insights`): balance, the usual month (average of the last three complete months with activity, or this month for a new user), runway (how many months the balance would last) and a 30-day balance forecast: usual income and day-to-day spending spread evenly, plus each recurring bill on its due date, with a warning if the balance could go below zero
+  - Health score out of 100 from five weighted parts: saving (20% of income kept is full marks), safety cushion (six months of spending), budgets kept, bills not overdue, and debt to people against income. Parts that don't apply are left out, and each part says why and what to do. The rules are pure functions in `utils/insight.util.ts`
+  - "Ask about your money" (`POST /api/insights/ask`): Workers AI (Llama 3.3 70B) answers from a short summary of the user's own numbers, in English, Urdu or Roman Urdu, with the last few turns as context. It counts toward the daily AI allowance; nothing is stored
 - [x] Settings: profile, appearance, categories, **Connect Telegram**, notifications, export data, delete account
   - `/settings` with six sections: Profile (name, sign-in methods, change password, sign out other devices), Preferences (currency, timezone, theme, accent, corners, Raast ID), Categories (add, rename, icon, archive, delete when unused), Telegram (one-time link, waits for Start, disconnect), Notifications (weekly summary and reminder emails, saved as `emailDigest` and `emailReminders`), Data and account
   - Backup: `GET /api/me/export` downloads everything the user stored as one JSON file (amounts in paisa, dates in UTC)
