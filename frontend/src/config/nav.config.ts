@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   CalendarClock,
+  HandCoins,
   LayoutDashboard,
   PiggyBank,
   Settings,
@@ -21,6 +22,7 @@ export interface NavItem {
     | '/bills'
     | '/people'
     | '/groups'
+    | '/kametis'
     | '/settings';
   label: string;
   icon: LucideIcon;
@@ -38,5 +40,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/bills', label: 'Bills', icon: CalendarClock, onTabBar: false },
   { to: '/people', label: 'People', icon: Users, onTabBar: false },
   { to: '/groups', label: 'Groups', icon: UsersRound, onTabBar: false },
+  { to: '/kametis', label: 'Kameti', icon: HandCoins, onTabBar: false },
   { to: '/settings', label: 'Settings', icon: Settings, onTabBar: false },
 ];

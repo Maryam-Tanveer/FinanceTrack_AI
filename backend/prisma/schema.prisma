@@ -595,7 +595,8 @@ enum KametiRole {
 /// Shared between users like a group: everyone in it sees the same rounds, payments and payouts.
 model Kameti {
   id                 String          @id @default(uuid(7))
-  createdById        String
+  /// Null once the creator deletes their account; the kameti carries on for everyone else.
+  createdById        String?
   name               String
   description        String?
   currency           String          @default("PKR")
@@ -609,7 +610,7 @@ model Kameti {
   createdAt          DateTime        @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime        @updatedAt @db.Timestamptz(3)
 
-  createdBy User            @relation("KametiCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy User?           @relation("KametiCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   members   KametiMember[]
   invites   KametiInvite[]
   payments  KametiPayment[]
@@ -670,13 +671,14 @@ model KametiPayment {
   amount       BigInt
   paidAt       DateTime  @db.Timestamptz(3)
   note         String?
-  recordedById String
+  /// Null once whoever recorded it deletes their account; the payment itself still counts.
+  recordedById String?
   confirmedAt  DateTime? @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
 
   kameti     Kameti       @relation(fields: [kametiId], references: [id], onDelete: Cascade)
   member     KametiMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  recordedBy User         @relation("KametiPaymentRecordedBy", fields: [recordedById], references: [id], onDelete: Cascade)
+  recordedBy User?        @relation("KametiPaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
 
   @@unique([memberId, round])
   @@index([kametiId, round])

@@ -96,7 +96,12 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - Roles: the owner (one), admins and members. Owners and admins rename the group, archive it and remove people; only the owner changes roles and deletes the group, and only once everyone is settled. Whoever added an expense or payment, or a manager, can change it. Nobody can leave or be removed while they owe or are owed money
   - Members see each other's names only, never user ids or emails. An outsider gets 404 for everything in a group, checked by the isolation e2e suite, and `tests/e2e/groups.e2e.ts` covers invites, permissions, balances and settling up
   - When an owner deletes their account, each group goes to an admin (or the longest-standing member with an account); their place stays as a name, so the history still adds up. A group with nobody else who has an account is deleted with them
-- [ ] Kameti: members, payout order, monthly paid tracking
+- [x] Kameti: members, payout order, monthly paid tracking
+  - `/kametis`: start one (amount per round, weekly or monthly, first due date). One round per person, so everyone takes the pot (amount × people) once; monthly rounds keep the day of the month (31 Jan, 28 Feb, 31 Mar)
+  - The organizer adds people by name, sets the payout order (move up and down, or draw lots with the browser's secure random source) and shares an invite link; people pick their name to join. Joining as someone new only works before the kameti starts
+  - Per round: a member marks their own payment, which waits for the organizer to confirm; the organizer can record and undo payments and hands over each pot. The kameti finishes with the last payout (which can be undone)
+  - Once money has moved, the people, amount and dates are fixed; turns not yet taken can still be swapped. A running kameti has to be cancelled before it can be deleted
+  - When the organizer deletes their account, the kameti goes to the next member with an account and their payments stay (`createdById` and `recordedById` became nullable). Outsiders get 404 everywhere (isolation e2e); `tests/e2e/kameti.e2e.ts` covers the rest
 - [ ] Insights: AI chat over your data, health score, runway, cash-flow forecast
 - [x] Settings: profile, appearance, categories, **Connect Telegram**, notifications, export data, delete account
   - `/settings` with six sections: Profile (name, sign-in methods, change password, sign out other devices), Preferences (currency, timezone, theme, accent, corners, Raast ID), Categories (add, rename, icon, archive, delete when unused), Telegram (one-time link, waits for Start, disconnect), Notifications (weekly summary and reminder emails, saved as `emailDigest` and `emailReminders`), Data and account

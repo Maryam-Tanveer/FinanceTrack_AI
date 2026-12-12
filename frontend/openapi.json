@@ -3245,6 +3245,766 @@
           }
         }
       },
+      "KametiList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KametiSummary"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "KametiSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "contributionAmount": {
+            "type": "integer",
+            "description": "What each person pays per round, in minor units."
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/KametiFrequency"
+          },
+          "totalRounds": {
+            "type": "integer"
+          },
+          "currentRound": {
+            "type": "integer",
+            "description": "The first round whose pot hasn't been handed over."
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-30"
+          },
+          "status": {
+            "$ref": "#/components/schemas/KametiStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "myRole": {
+            "$ref": "#/components/schemas/KametiRole"
+          },
+          "memberCount": {
+            "type": "integer"
+          },
+          "pot": {
+            "type": "integer",
+            "description": "What one round collects."
+          },
+          "myTurn": {
+            "type": "integer"
+          },
+          "myTurnDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-30"
+          },
+          "myPayoutReceived": {
+            "type": "boolean"
+          },
+          "nextDueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "example": "2027-06-30"
+          },
+          "myPaymentStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "PAID",
+              "PENDING",
+              "UNPAID",
+              null
+            ],
+            "description": "For the round in progress; null when nothing is running."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "currency",
+          "contributionAmount",
+          "frequency",
+          "totalRounds",
+          "currentRound",
+          "startDate",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "myRole",
+          "memberCount",
+          "pot",
+          "myTurn",
+          "myTurnDate",
+          "myPayoutReceived",
+          "nextDueDate",
+          "myPaymentStatus"
+        ]
+      },
+      "KametiFrequency": {
+        "type": "string",
+        "enum": [
+          "WEEKLY",
+          "MONTHLY"
+        ]
+      },
+      "KametiStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "COMPLETED",
+          "CANCELLED"
+        ]
+      },
+      "KametiRole": {
+        "type": "string",
+        "enum": [
+          "ORGANIZER",
+          "MEMBER"
+        ]
+      },
+      "KametiResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KametiDetail"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "KametiDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "contributionAmount": {
+            "type": "integer",
+            "description": "What each person pays per round, in minor units."
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/KametiFrequency"
+          },
+          "totalRounds": {
+            "type": "integer"
+          },
+          "currentRound": {
+            "type": "integer",
+            "description": "The first round whose pot hasn't been handed over."
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-30"
+          },
+          "status": {
+            "$ref": "#/components/schemas/KametiStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "myRole": {
+            "$ref": "#/components/schemas/KametiRole"
+          },
+          "myMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "started": {
+            "type": "boolean",
+            "description": "Once money has moved, the people, amount and dates are fixed."
+          },
+          "pot": {
+            "type": "integer"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KametiMember"
+            },
+            "description": "In payout order."
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KametiRound"
+            }
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KametiPayment"
+            }
+          },
+          "invites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KametiInvite"
+            },
+            "description": "Only the organizer sees these."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "currency",
+          "contributionAmount",
+          "frequency",
+          "totalRounds",
+          "currentRound",
+          "startDate",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "myRole",
+          "myMemberId",
+          "started",
+          "pot",
+          "members",
+          "rounds",
+          "payments",
+          "invites"
+        ]
+      },
+      "KametiMember": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/KametiRole"
+          },
+          "isYou": {
+            "type": "boolean"
+          },
+          "hasAccount": {
+            "type": "boolean",
+            "description": "False for a name added before they joined."
+          },
+          "payoutRound": {
+            "type": "integer"
+          },
+          "payoutReceivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "paidIn": {
+            "type": "integer",
+            "description": "Confirmed contributions so far."
+          },
+          "takenOut": {
+            "type": "integer"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "role",
+          "isYou",
+          "hasAccount",
+          "payoutRound",
+          "payoutReceivedAt",
+          "paidIn",
+          "takenOut",
+          "joinedAt"
+        ]
+      },
+      "KametiRound": {
+        "type": "object",
+        "properties": {
+          "round": {
+            "type": "integer"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-30"
+          },
+          "recipientMemberId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "pot": {
+            "type": "integer"
+          },
+          "collected": {
+            "type": "integer",
+            "description": "Confirmed payments only."
+          },
+          "paidCount": {
+            "type": "integer"
+          },
+          "pendingCount": {
+            "type": "integer",
+            "description": "Marked as paid by the member, not confirmed yet."
+          },
+          "payoutReceivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          }
+        },
+        "required": [
+          "round",
+          "dueDate",
+          "recipientMemberId",
+          "pot",
+          "collected",
+          "paidCount",
+          "pendingCount",
+          "payoutReceivedAt"
+        ]
+      },
+      "KametiPayment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "canUndo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "memberId",
+          "round",
+          "amount",
+          "paidAt",
+          "note",
+          "confirmedAt",
+          "canUndo"
+        ]
+      },
+      "KametiInvite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "CreateKameti": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "example": "Office kameti"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "example": "PKR"
+          },
+          "contributionAmount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Amount in minor units (paisa). Rs 1,250.50 is 125050.",
+            "example": 125050
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/KametiFrequency"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-30",
+            "description": "The first round's due date."
+          }
+        },
+        "required": [
+          "name",
+          "contributionAmount",
+          "frequency",
+          "startDate"
+        ]
+      },
+      "UpdateKameti": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "example": "Office kameti"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "contributionAmount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Amount in minor units (paisa). Rs 1,250.50 is 125050.",
+            "example": 125050
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/KametiFrequency"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-06-30"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "description": "True cancels a running kameti, false restores a cancelled one."
+          }
+        }
+      },
+      "AddKametiMember": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "example": "Ali"
+          }
+        },
+        "required": [
+          "displayName"
+        ]
+      },
+      "RenameKametiMember": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "example": "Ali"
+          }
+        },
+        "required": [
+          "displayName"
+        ]
+      },
+      "KametiOrder": {
+        "type": "object",
+        "properties": {
+          "memberIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Everyone in the kameti, first turn first."
+          }
+        },
+        "required": [
+          "memberIds"
+        ]
+      },
+      "KametiPaymentInput": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-11T14:30:00.000Z"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "memberId",
+          "round"
+        ]
+      },
+      "KametiPayout": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "description": "False undoes a payout marked by mistake."
+          }
+        },
+        "required": [
+          "received"
+        ]
+      },
+      "KametiInviteResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KametiInvite"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "KametiInvitePreview": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kameti": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "contributionAmount": {
+                    "type": "integer"
+                  },
+                  "frequency": {
+                    "$ref": "#/components/schemas/KametiFrequency"
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2027-06-30"
+                  },
+                  "status": {
+                    "$ref": "#/components/schemas/KametiStatus"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "description",
+                  "currency",
+                  "contributionAmount",
+                  "frequency",
+                  "startDate",
+                  "status"
+                ]
+              },
+              "memberCount": {
+                "type": "integer"
+              },
+              "pot": {
+                "type": "integer"
+              },
+              "openPlaces": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "payoutRound": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "displayName",
+                    "payoutRound"
+                  ]
+                },
+                "description": "Names added before they joined, which the visitor can claim."
+              },
+              "canJoinAsNew": {
+                "type": "boolean"
+              },
+              "alreadyMember": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kameti",
+              "memberCount",
+              "pot",
+              "openPlaces",
+              "canJoinAsNew",
+              "alreadyMember"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AcceptKametiInvite": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The open place to claim; leave out to join as someone new."
+          }
+        }
+      },
       "ParseResult": {
         "type": "object",
         "properties": {
@@ -8063,6 +8823,1453 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GroupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis": {
+      "get": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List your kametis with your turn and whether you have paid this round",
+        "responses": {
+          "200": {
+            "description": "Kametis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Start a kameti; you are its organizer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKameti"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}": {
+      "get": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Get a kameti with its members, rounds and payments",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Change, cancel or restore a kameti (organizer). Amount and dates only before it starts",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKameti"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Delete a kameti before it starts, or once it has finished or been cancelled (organizer)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/members": {
+      "post": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Add someone by name at the end of the payout order (organizer, before it starts)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddKametiMember"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kameti with the new member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/members/{memberId}": {
+      "patch": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Rename yourself, or anyone if you are the organizer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "memberId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameKametiMember"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Remove someone, or leave, before the kameti starts",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "memberId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/order": {
+      "put": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Set the payout order (organizer). Turns already taken stay where they are",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KametiOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/payments": {
+      "post": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Record a round's contribution. The organizer's counts at once; a member's own waits for confirmation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KametiPaymentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kameti with the payment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/payments/{paymentId}/confirm": {
+      "post": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Confirm a payment a member marked as paid (organizer)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "paymentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/payments/{paymentId}": {
+      "delete": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Undo a payment (organizer, or your own while it is unconfirmed)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "paymentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/rounds/{round}/payout": {
+      "put": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Mark a round's pot as handed over, or undo it (organizer)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "example": 3
+            },
+            "required": true,
+            "name": "round",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KametiPayout"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/invites": {
+      "post": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Create an invite link that works for 14 days (organizer)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Invite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiInviteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kametis/{id}/invites/{inviteId}": {
+      "delete": {
+        "tags": [
+          "Kameti"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Turn off an invite link (organizer)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01a266a6-389b-730f-a96e-009911343c06"
+            },
+            "required": true,
+            "name": "inviteId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Turned off"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for your role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kameti-invites/{code}": {
+      "get": {
+        "tags": [
+          "Kameti invites"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "See the kameti behind an invite link before joining",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{10,64}$",
+              "example": "pX3v9Qe2LmZ0aB7cD1eF"
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invite preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiInvitePreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kameti-invites/{code}/accept": {
+      "post": {
+        "tags": [
+          "Kameti invites"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Join the kameti, claiming an open place or (before it starts) as someone new",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{10,64}$",
+              "example": "pX3v9Qe2LmZ0aB7cD1eF"
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptKametiInvite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Joined kameti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KametiResponse"
                 }
               }
             }
