@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useMe } from '@/features/auth/api';
 import { isOnboarded, requireUser } from '@/features/auth/guards';
 import { OnboardingWizard } from '@/features/onboarding/components/OnboardingWizard';
-import { AppearanceSync } from '@/features/settings/AppearanceSync';
+import { AppearanceSync } from '@/features/settings/components/AppearanceSync';
 
 export const Route = createFileRoute('/onboarding')({
   beforeLoad: async ({ context, location }) => {

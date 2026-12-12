@@ -1,5 +1,5 @@
-import { createRoute } from '@hono/zod-openapi';
-import { getMeHandler, updateSettingsHandler } from '../controllers/user.controller';
+import { createRoute, z } from '@hono/zod-openapi';
+import { exportDataHandler, getMeHandler, updateSettingsHandler } from '../controllers/user.controller';
 import { createRouter, SESSION_SECURITY } from '../lib/openapi';
 import { requireAuth } from '../middlewares/auth.middleware';
 import type { AuthedEnv } from '../types/app.types';
@@ -33,6 +33,25 @@ export const updateSettingsRoute = createRoute({
   },
 });
 
+export const exportDataRoute = createRoute({
+  ...base,
+  method: 'get',
+  path: '/export',
+  summary: 'Download everything the user has stored as one JSON file',
+  responses: {
+    200: {
+      content: { 'application/json': { schema: z.looseObject({ format: z.literal('fintrack-backup') }) } },
+      description:
+        'Profile, settings, accounts, categories, transactions, budgets, goals, bills, reminders and people. Amounts are in paisa.',
+    },
+    401: ERROR_RESPONSES[401],
+    422: { ...ERROR_RESPONSES[422], description: 'Too many transactions for one file' },
+  },
+});
+
 export const userRoutes = createRouter<AuthedEnv>();
 userRoutes.use(requireAuth);
-userRoutes.openapi(getMeRoute, getMeHandler).openapi(updateSettingsRoute, updateSettingsHandler);
+userRoutes
+  .openapi(getMeRoute, getMeHandler)
+  .openapi(updateSettingsRoute, updateSettingsHandler)
+  .openapi(exportDataRoute, exportDataHandler);

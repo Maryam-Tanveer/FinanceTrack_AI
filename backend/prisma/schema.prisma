@@ -152,7 +152,10 @@ model UserSettings {
   /// Appearance preset keys (validated against the frontend preset list).
   accentColor           String    @default("evergreen")
   cornerStyle           String    @default("default")
+  /// Weekly summary email.
   emailDigest           Boolean   @default(true)
+  /// Bill due dates and personal reminders by email (Telegram gets them too when linked).
+  emailReminders        Boolean   @default(true)
   /// The user's own Raast ID (mobile number or IBAN), shared when asking someone to pay them back.
   raastId               String?
   onboardingCompletedAt DateTime? @db.Timestamptz(3)

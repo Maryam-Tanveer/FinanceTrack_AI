@@ -12,7 +12,8 @@ export const UserSettingsSchema = z
     themeMode: z.enum(THEME_MODES),
     accentColor: z.enum(ACCENT_PRESETS),
     cornerStyle: z.enum(CORNER_PRESETS),
-    emailDigest: z.boolean(),
+    emailDigest: z.boolean().openapi({ description: 'Weekly summary email.' }),
+    emailReminders: z.boolean().openapi({ description: 'Bill and personal reminders by email.' }),
     raastId: z.string().nullable(),
     onboardingCompletedAt: DateTimeSchema.nullable(),
   })
@@ -63,6 +64,7 @@ export const UpdateSettingsBodySchema = z
     accentColor: z.enum(ACCENT_PRESETS),
     cornerStyle: z.enum(CORNER_PRESETS),
     emailDigest: z.boolean(),
+    emailReminders: z.boolean(),
     raastId: RaastIdSchema,
     onboardingCompleted: z
       .boolean()

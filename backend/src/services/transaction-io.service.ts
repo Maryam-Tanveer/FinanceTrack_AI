@@ -51,17 +51,22 @@ export const EXPORT_COLUMNS = [
 const userTimezone = async (db: Db, userId: string) =>
   resolveTimezone((await findUserSettings(db, userId))?.timezone, DEFAULT_TIMEZONE);
 
-/** Every matching transaction, newest first, read a page at a time. */
-const collectTransactions = async (db: Db, userId: string, filters: TransactionFilters) => {
+/** Every matching transaction, newest first, read a page at a time. Past `limit` it refuses. */
+export const collectTransactions = async (
+  db: Db,
+  userId: string,
+  filters: TransactionFilters,
+  limit = EXPORT_LIMIT,
+) => {
   const items: Transaction[] = [];
   let cursor: string | undefined;
   do {
     const page = await listTransactions(db, userId, filters, { limit: EXPORT_PAGE, cursor });
     items.push(...page.items);
-    if (items.length > EXPORT_LIMIT) {
+    if (items.length > limit) {
       throw new AppError(
         'EXPORT_TOO_LARGE',
-        `More than ${EXPORT_LIMIT.toLocaleString('en')} transactions match. Export a shorter date range.`,
+        `More than ${limit.toLocaleString('en')} transactions match. Export a shorter date range.`,
         422,
       );
     }

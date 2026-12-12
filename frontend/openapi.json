@@ -138,7 +138,12 @@
             ]
           },
           "emailDigest": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Weekly summary email."
+          },
+          "emailReminders": {
+            "type": "boolean",
+            "description": "Bill and personal reminders by email."
           },
           "raastId": {
             "type": [
@@ -163,6 +168,7 @@
           "accentColor",
           "cornerStyle",
           "emailDigest",
+          "emailReminders",
           "raastId",
           "onboardingCompletedAt"
         ]
@@ -270,6 +276,9 @@
             ]
           },
           "emailDigest": {
+            "type": "boolean"
+          },
+          "emailReminders": {
             "type": "boolean"
           },
           "raastId": {
@@ -2916,6 +2925,63 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/export": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Download everything the user has stored as one JSON file",
+        "responses": {
+          "200": {
+            "description": "Profile, settings, accounts, categories, transactions, budgets, goals, bills, reminders and people. Amounts are in paisa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "fintrack-backup"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "format"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Too many transactions for one file",
             "content": {
               "application/json": {
                 "schema": {

@@ -16,6 +16,10 @@
 }
 
 /* Accent presets (Settings → Appearance). Keep in step with config/appearance.config.ts. */
+[data-accent='evergreen'] {
+  --accent-h: 160;
+  --accent-c: 0.13;
+}
 [data-accent='ocean'] {
   --accent-h: 235;
   --accent-c: 0.13;
@@ -35,6 +39,14 @@
 [data-accent='graphite'] {
   --accent-h: 260;
   --accent-c: 0.015;
+}
+
+/* A preset's own color, for the swatches in Settings → Appearance (same lightness as --primary). */
+.accent-swatch {
+  background-color: oklch(0.5 var(--accent-c) var(--accent-h));
+}
+.dark .accent-swatch {
+  background-color: oklch(0.74 var(--accent-c) var(--accent-h));
 }
 
 /* Corner presets. */

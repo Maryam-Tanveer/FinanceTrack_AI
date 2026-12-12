@@ -3,6 +3,7 @@ import {
   CalendarClock,
   LayoutDashboard,
   PiggyBank,
+  Settings,
   Target,
   Users,
   Wallet,
@@ -10,7 +11,8 @@ import {
 } from 'lucide-react';
 
 export interface NavItem {
-  to: '/dashboard' | '/transactions' | '/accounts' | '/budgets' | '/goals' | '/bills' | '/people';
+  to:
+    '/dashboard' | '/transactions' | '/accounts' | '/budgets' | '/goals' | '/bills' | '/people' | '/settings';
   label: string;
   icon: LucideIcon;
   /** Shown on the phone tab bar; the rest sit under "More". */
@@ -26,4 +28,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/goals', label: 'Goals', icon: Target, onTabBar: false },
   { to: '/bills', label: 'Bills', icon: CalendarClock, onTabBar: false },
   { to: '/people', label: 'People', icon: Users, onTabBar: false },
+  { to: '/settings', label: 'Settings', icon: Settings, onTabBar: false },
 ];

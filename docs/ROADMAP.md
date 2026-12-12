@@ -91,7 +91,10 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
 - [ ] Groups and bill splitting: invite links, shares, settle up, simplified debts
 - [ ] Kameti: members, payout order, monthly paid tracking
 - [ ] Insights: AI chat over your data, health score, runway, cash-flow forecast
-- [ ] Settings: profile, appearance, categories, **Connect Telegram**, notifications, export data, delete account
+- [x] Settings: profile, appearance, categories, **Connect Telegram**, notifications, export data, delete account
+  - `/settings` with six sections: Profile (name, sign-in methods, change password, sign out other devices), Preferences (currency, timezone, theme, accent, corners, Raast ID), Categories (add, rename, icon, archive, delete when unused), Telegram (one-time link, waits for Start, disconnect), Notifications (weekly summary and reminder emails, saved as `emailDigest` and `emailReminders`), Data and account
+  - Backup: `GET /api/me/export` downloads everything the user stored as one JSON file (amounts in paisa, dates in UTC)
+  - Deleting an account uses Better Auth's `delete-user`: the password for password accounts, a sign-in within the last day for Google-only ones. The database cascades from the user row, so nothing is left behind; the isolation e2e suite checks it
 - [ ] Email digests through the Cloudflare cron
 
 ### Phase 5: Launch

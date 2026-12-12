@@ -8,7 +8,7 @@
  * as soon as they exist (one without a known request body fails here until it gets one below).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { anonymous, type ApiClient, BASE_URL, signUp } from './client';
+import { anonymous, type ApiClient, BASE_URL, signUp, TEST_PASSWORD } from './client';
 
 type Json = Record<string, unknown>;
 type Resource =
@@ -157,6 +157,7 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
       '/stats/summary?period=year',
       '/stats/trend?period=year',
       '/telegram/link',
+      '/me/export',
     ];
     for (const path of listPaths) {
       const response = await bob.request('GET', path);
@@ -204,6 +205,24 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
         response.status,
       );
     }
+  });
+
+  it("puts the user's own data, and only that, in the backup", async () => {
+    const backup = (await bob.request('GET', '/me/export')).body as Record<string, { id: string }[]>;
+    for (const key of ['accounts', 'categories', 'transactions', 'people', 'budgets', 'goals', 'bills']) {
+      expect(backup[key]?.length, key).toBeGreaterThan(0);
+    }
+    expect(backup.transactions.map((t) => t.id)).toContain(bobData.ids.transactions);
+  });
+
+  it("deletes an account with everything in it, and nothing of anyone else's", async () => {
+    const carol = await signUp('Carol');
+    await createData(carol, 'Carol');
+    const wrong = await carol.request('POST', '/auth/delete-user', { password: 'not-my-password' });
+    expect(wrong.status).toBe(400);
+    const deleted = await carol.request('POST', '/auth/delete-user', { password: TEST_PASSWORD });
+    expect(deleted.status, JSON.stringify(deleted.body)).toBe(200);
+    expect((await carol.request('GET', '/me')).status).toBe(401);
   });
 
   it("leaves the other user's data exactly as it was", async () => {

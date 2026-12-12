@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 import { AppShell } from '@/components/layout/AppShell';
 import { useMe } from '@/features/auth/api';
 import { isOnboarded, requireUser } from '@/features/auth/guards';
-import { AppearanceSync } from '@/features/settings/AppearanceSync';
+import { AppearanceSync } from '@/features/settings/components/AppearanceSync';
 
 /** Every signed-in screen. New users finish onboarding first. */
 export const Route = createFileRoute('/_app')({
