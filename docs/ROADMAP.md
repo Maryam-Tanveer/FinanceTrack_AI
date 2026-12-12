@@ -71,7 +71,12 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - Web: Quick add opens from the top bar, the phone tab bar and ⌘K. Type, record a voice note (up to a minute) or pick a receipt photo (shrunk in the browser); every draft can be edited (type, amount, account, category or person, date, note) before saving. People named in the message are added on save. The form is one click away
   - Telegram: voice notes and receipt photos work in the bot too, with the same preview and Save buttons
   - Checked in a real browser with live AI (typing, receipt photo, voice through a fake microphone, phone layout, dark mode), plus the Phase 2 flow and the isolation suite
-- [ ] Budgets, Goals, Recurring bills, People (lend/borrow ledger, settle, Raast QR)
+- [x] Budgets, Goals and Bills screens
+  - Budgets: monthly limit per expense category, a month switcher kept in the URL, total spent against all budgets, riskiest first, warning at a chosen percentage and "over budget" in words. Spending refreshes after any transaction change
+  - Goals: progress cards with a plan ("Save Rs 40,000 a month to reach it by Jun 2027"), add or take out money, reached goals marked, archive and delete
+  - Bills: monthly cost, due-soon and overdue counts, "Due in 3 days" / "2 days overdue", one-step Pay (logs the expense in the bill's category and moves the due date), pause and resume, delete (logged payments are kept). The dashboard shows upcoming bills
+  - Automatic bill logging and reminder messages wait for the daily job in Phase 4, so the form doesn't offer them yet
+- [ ] People (lend/borrow ledger, settle, Raast QR)
 - [ ] CSV and bank-statement import, export
 
 ### Phase 4: Differentiators

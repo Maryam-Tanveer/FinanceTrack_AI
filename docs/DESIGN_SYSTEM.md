@@ -105,7 +105,9 @@ Users personalize the app from **Settings → Appearance**. They choose from cur
 - Max content width is 1200px, and page padding is 24px on desktop and 16px on mobile.
 - Icons are Lucide only, at a fixed size of 16px inline and 20px in nav, with stroke 1.75.
 - Every data view has four designed states: **loading** (skeleton matching the final layout), **empty** (one sentence and one action), **error** (what happened and a retry button) and **ready**.
-- Toasts use **Sonner**, placed bottom-right on desktop and top on mobile. Destructive actions get an **Undo** in the toast instead of a confirmation dialog where possible.
+- Toasts use **Sonner**, placed bottom-right on desktop and top on mobile. Destructive actions get an **Undo** in the toast instead of a confirmation dialog where possible. When undo isn't possible (deleting a goal, bill or budget), the button asks for a second click (`ConfirmButton`), never a modal.
+- Progress (budgets, goals) uses `ProgressBar`: a thin bar in `primary`, turning `warning` near a budget's limit, `destructive` when over and `success` when a goal is reached. The state is always also said in words with an icon next to it ("Rs 500 over budget"), so color is never the only signal. Overspending is told in words; the bar stops at full.
+- Phone tab bar: up to three screens plus "More" (a bottom sheet with the rest), with Quick add in the middle. `onTabBar` in `config/nav.config.ts` decides which screens get a tab.
 
 ## 6. Charts
 Charts are built on **Recharts**, wrapped in our own chart components in `components/charts/` (`CashflowChart` today; `TrendSparkline`, `BalanceChart`… as screens need them). Screens never use Recharts directly. Each wrapper owns its colors, tooltip, axes, empty and loading states, so every chart in the app looks the same. The rules:

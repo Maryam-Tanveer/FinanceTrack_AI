@@ -1,16 +1,27 @@
-import { ArrowLeftRight, LayoutDashboard, Wallet, type LucideIcon } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  CalendarClock,
+  LayoutDashboard,
+  PiggyBank,
+  Target,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 
 export interface NavItem {
-  to: '/dashboard' | '/transactions' | '/accounts';
+  to: '/dashboard' | '/transactions' | '/accounts' | '/budgets' | '/goals' | '/bills';
   label: string;
   icon: LucideIcon;
-  /** Single-key shortcut shown in the command palette (g then key). */
-  shortcut: string;
+  /** Shown on the phone tab bar; the rest sit under "More". */
+  onTabBar: boolean;
 }
 
 /** Main navigation, in order. Screens from later phases are added here as they ship. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, shortcut: 'd' },
-  { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight, shortcut: 't' },
-  { to: '/accounts', label: 'Accounts', icon: Wallet, shortcut: 'a' },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, onTabBar: true },
+  { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight, onTabBar: true },
+  { to: '/accounts', label: 'Accounts', icon: Wallet, onTabBar: false },
+  { to: '/budgets', label: 'Budgets', icon: PiggyBank, onTabBar: true },
+  { to: '/goals', label: 'Goals', icon: Target, onTabBar: false },
+  { to: '/bills', label: 'Bills', icon: CalendarClock, onTabBar: false },
 ];
