@@ -29,6 +29,8 @@ import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AppGroupsIndexRouteImport } from './routes/_app/groups.index'
 import { Route as AppGroupsGroupIdRouteImport } from './routes/_app/groups.$groupId'
 import { Route as AppJoinCodeRouteImport } from './routes/_app/join.$code'
+import { Route as AppKametisIndexRouteImport } from './routes/_app/kametis.index'
+import { Route as AppKametisKametiIdRouteImport } from './routes/_app/kametis.$kametiId'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app/people.index'
 import { Route as AppPeoplePersonIdRouteImport } from './routes/_app/people.$personId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings.index'
@@ -38,6 +40,7 @@ import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/sett
 import { Route as AppSettingsPreferencesRouteImport } from './routes/_app/settings.preferences'
 import { Route as AppSettingsProfileRouteImport } from './routes/_app/settings.profile'
 import { Route as AppSettingsTelegramRouteImport } from './routes/_app/settings.telegram'
+import { Route as AppKametisJoinCodeRouteImport } from './routes/_app/kametis.join.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -137,6 +140,16 @@ const AppJoinCodeRoute = AppJoinCodeRouteImport.update({
   path: '/join/$code',
   getParentRoute: () => AppRoute,
 } as any)
+const AppKametisIndexRoute = AppKametisIndexRouteImport.update({
+  id: '/kametis/',
+  path: '/kametis/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppKametisKametiIdRoute = AppKametisKametiIdRouteImport.update({
+  id: '/kametis/$kametiId',
+  path: '/kametis/$kametiId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
   id: '/people/',
   path: '/people/',
@@ -183,6 +196,11 @@ const AppSettingsTelegramRoute = AppSettingsTelegramRouteImport.update({
   path: '/telegram',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppKametisJoinCodeRoute = AppKametisJoinCodeRouteImport.update({
+  id: '/kametis/join/$code',
+  path: '/kametis/join/$code',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -202,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof AuthSignUpRoute
   '/groups/$groupId': typeof AppGroupsGroupIdRoute
   '/join/$code': typeof AppJoinCodeRoute
+  '/kametis/$kametiId': typeof AppKametisKametiIdRoute
   '/people/$personId': typeof AppPeoplePersonIdRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/data': typeof AppSettingsDataRoute
@@ -210,8 +229,10 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/telegram': typeof AppSettingsTelegramRoute
   '/groups/': typeof AppGroupsIndexRoute
+  '/kametis/': typeof AppKametisIndexRoute
   '/people/': typeof AppPeopleIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/kametis/join/$code': typeof AppKametisJoinCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -230,6 +251,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof AuthSignUpRoute
   '/groups/$groupId': typeof AppGroupsGroupIdRoute
   '/join/$code': typeof AppJoinCodeRoute
+  '/kametis/$kametiId': typeof AppKametisKametiIdRoute
   '/people/$personId': typeof AppPeoplePersonIdRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/data': typeof AppSettingsDataRoute
@@ -238,8 +260,10 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/telegram': typeof AppSettingsTelegramRoute
   '/groups': typeof AppGroupsIndexRoute
+  '/kametis': typeof AppKametisIndexRoute
   '/people': typeof AppPeopleIndexRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/kametis/join/$code': typeof AppKametisJoinCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -262,6 +286,7 @@ export interface FileRoutesById {
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/_app/groups/$groupId': typeof AppGroupsGroupIdRoute
   '/_app/join/$code': typeof AppJoinCodeRoute
+  '/_app/kametis/$kametiId': typeof AppKametisKametiIdRoute
   '/_app/people/$personId': typeof AppPeoplePersonIdRoute
   '/_app/settings/categories': typeof AppSettingsCategoriesRoute
   '/_app/settings/data': typeof AppSettingsDataRoute
@@ -270,8 +295,10 @@ export interface FileRoutesById {
   '/_app/settings/profile': typeof AppSettingsProfileRoute
   '/_app/settings/telegram': typeof AppSettingsTelegramRoute
   '/_app/groups/': typeof AppGroupsIndexRoute
+  '/_app/kametis/': typeof AppKametisIndexRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/kametis/join/$code': typeof AppKametisJoinCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -293,6 +320,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/groups/$groupId'
     | '/join/$code'
+    | '/kametis/$kametiId'
     | '/people/$personId'
     | '/settings/categories'
     | '/settings/data'
@@ -301,8 +329,10 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/telegram'
     | '/groups/'
+    | '/kametis/'
     | '/people/'
     | '/settings/'
+    | '/kametis/join/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -321,6 +351,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/groups/$groupId'
     | '/join/$code'
+    | '/kametis/$kametiId'
     | '/people/$personId'
     | '/settings/categories'
     | '/settings/data'
@@ -329,8 +360,10 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/telegram'
     | '/groups'
+    | '/kametis'
     | '/people'
     | '/settings'
+    | '/kametis/join/$code'
   id:
     | '__root__'
     | '/'
@@ -352,6 +385,7 @@ export interface FileRouteTypes {
     | '/_auth/sign-up'
     | '/_app/groups/$groupId'
     | '/_app/join/$code'
+    | '/_app/kametis/$kametiId'
     | '/_app/people/$personId'
     | '/_app/settings/categories'
     | '/_app/settings/data'
@@ -360,8 +394,10 @@ export interface FileRouteTypes {
     | '/_app/settings/profile'
     | '/_app/settings/telegram'
     | '/_app/groups/'
+    | '/_app/kametis/'
     | '/_app/people/'
     | '/_app/settings/'
+    | '/_app/kametis/join/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -515,6 +551,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppJoinCodeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/kametis/': {
+      id: '/_app/kametis/'
+      path: '/kametis'
+      fullPath: '/kametis/'
+      preLoaderRoute: typeof AppKametisIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/kametis/$kametiId': {
+      id: '/_app/kametis/$kametiId'
+      path: '/kametis/$kametiId'
+      fullPath: '/kametis/$kametiId'
+      preLoaderRoute: typeof AppKametisKametiIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/people/': {
       id: '/_app/people/'
       path: '/people'
@@ -578,6 +628,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsTelegramRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/kametis/join/$code': {
+      id: '/_app/kametis/join/$code'
+      path: '/kametis/join/$code'
+      fullPath: '/kametis/join/$code'
+      preLoaderRoute: typeof AppKametisJoinCodeRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -616,9 +673,12 @@ interface AppRouteChildren {
   AppTransactionsRoute: typeof AppTransactionsRoute
   AppGroupsGroupIdRoute: typeof AppGroupsGroupIdRoute
   AppJoinCodeRoute: typeof AppJoinCodeRoute
+  AppKametisKametiIdRoute: typeof AppKametisKametiIdRoute
   AppPeoplePersonIdRoute: typeof AppPeoplePersonIdRoute
   AppGroupsIndexRoute: typeof AppGroupsIndexRoute
+  AppKametisIndexRoute: typeof AppKametisIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
+  AppKametisJoinCodeRoute: typeof AppKametisJoinCodeRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -632,9 +692,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppTransactionsRoute: AppTransactionsRoute,
   AppGroupsGroupIdRoute: AppGroupsGroupIdRoute,
   AppJoinCodeRoute: AppJoinCodeRoute,
+  AppKametisKametiIdRoute: AppKametisKametiIdRoute,
   AppPeoplePersonIdRoute: AppPeoplePersonIdRoute,
   AppGroupsIndexRoute: AppGroupsIndexRoute,
+  AppKametisIndexRoute: AppKametisIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
+  AppKametisJoinCodeRoute: AppKametisJoinCodeRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -20,14 +20,18 @@ type Resource =
   | 'goals'
   | 'bills'
   | 'reminders'
-  | 'groups';
+  | 'groups'
+  | 'kametis';
 
 /** Records inside a group, for nested paths like `/groups/{id}/expenses/{expenseId}`. */
 type GroupPart = 'memberId' | 'otherMemberId' | 'expenseId' | 'settlementId' | 'inviteId';
+/** Records inside a kameti, for paths like `/kametis/{id}/payments/{paymentId}`. */
+type KametiPart = 'memberId' | 'otherMemberId' | 'paymentId' | 'inviteId' | 'round';
 
 interface Owned {
   ids: Record<Resource, string>;
   group: Record<GroupPart, string>;
+  kameti: Record<KametiPart, string>;
   /** Every id user A owns, to check that none of them shows up anywhere for user B. */
   all: string[];
 }
@@ -41,6 +45,10 @@ const probeBody = (path: string, method: string, own: Owned): Json | undefined =
   if (path.includes('/members')) return { displayName: 'Changed by someone else' };
   if (path.includes('/expenses')) return expenseBody(own);
   if (path.includes('/settlements')) return settlementBody(own);
+  if (path.endsWith('/order')) return { memberIds: [own.kameti.memberId, own.kameti.otherMemberId] };
+  if (path.endsWith('/payments')) return { memberId: own.kameti.memberId, round: 2 };
+  if (path.endsWith('/payout')) return { received: true };
+  if (path.endsWith('/confirm')) return undefined;
   if (path.endsWith('/invites')) return undefined;
   if (path.endsWith('/contributions')) return { amount: 100 };
   if (path.endsWith('/pay')) return { accountId: own.ids.accounts };
@@ -68,10 +76,13 @@ const settlementBody = (own: Members): Json => ({
 });
 
 /** Fills `path`'s placeholders with the given user's ids. */
-const fillPath = (path: string, owned: Owned) =>
-  path
-    .replace('{id}', owned.ids[path.split('/')[1] as Resource] ?? 'x')
-    .replace(/\{(\w+)\}/g, (_, name: string) => owned.group[name as GroupPart] ?? 'x');
+const fillPath = (path: string, owned: Owned) => {
+  const resource = path.split('/')[1] as Resource;
+  const parts: Partial<Record<string, string>> = resource === 'kametis' ? owned.kameti : owned.group;
+  return path
+    .replace('{id}', owned.ids[resource] ?? 'x')
+    .replace(/\{(\w+)\}/g, (_, name: string) => parts[name] ?? 'x');
+};
 
 interface GroupDetail {
   id: string;
@@ -100,6 +111,39 @@ const createGroup = async (api: ApiClient, owner: string) => {
   const settlementId = await post('/settlements', settlementBody({ group }));
   const inviteId = await post('/invites');
   return { groupId, group: { ...group, expenseId, settlementId, inviteId } };
+};
+
+interface KametiDetail extends GroupDetail {
+  payments: { id: string }[];
+}
+
+/** A kameti with a second member (a name only), one payment (so it has started) and an invite link. */
+const createKameti = async (api: ApiClient, owner: string) => {
+  const send = async (method: string, path: string, body?: Json) => {
+    const response = await api.request(method, path, body);
+    expect(response.status, `${path}: ${JSON.stringify(response.body)}`).toBe(201);
+    return (response.body as { data: KametiDetail }).data;
+  };
+  const { id } = await send('POST', '/kametis', {
+    name: `${owner} kameti`,
+    contributionAmount: 500_000,
+    frequency: 'MONTHLY',
+    startDate: today,
+  });
+  const detail = await send('POST', `/kametis/${id}/members`, { displayName: `${owner} neighbour` });
+  const memberId = detail.myMemberId;
+  const paid = await send('POST', `/kametis/${id}/payments`, { memberId, round: 1 });
+  const invite = await send('POST', `/kametis/${id}/invites`);
+  return {
+    kametiId: id,
+    kameti: {
+      memberId,
+      otherMemberId: detail.members.find((member) => !member.isYou)?.id ?? '',
+      paymentId: paid.payments[0]?.id ?? '',
+      inviteId: invite.id,
+      round: '1',
+    },
+  };
 };
 
 const createData = async (api: ApiClient, owner: string): Promise<Owned> => {
@@ -153,8 +197,33 @@ const createData = async (api: ApiClient, owner: string): Promise<Owned> => {
     dueAt: new Date(Date.now() + 86_400_000).toISOString(),
   });
   const { groupId: groups, group } = await createGroup(api, owner);
-  const ids = { accounts, categories, transactions, persons, budgets, goals, bills, reminders, groups };
-  return { ids, group, all: [...Object.values(ids), ...Object.values(group), savings, loan, transfer] };
+  const { kametiId: kametis, kameti } = await createKameti(api, owner);
+  const ids = {
+    accounts,
+    categories,
+    transactions,
+    persons,
+    budgets,
+    goals,
+    bills,
+    reminders,
+    groups,
+    kametis,
+  };
+  const { round: _round, ...kametiIds } = kameti;
+  return {
+    ids,
+    group,
+    kameti,
+    all: [
+      ...Object.values(ids),
+      ...Object.values(group),
+      ...Object.values(kametiIds),
+      savings,
+      loan,
+      transfer,
+    ],
+  };
 };
 
 /** What user A can see; compared before and after B's attempts. */
@@ -169,6 +238,7 @@ const snapshot = async (api: ApiClient) => {
     '/bills',
     '/reminders',
     '/groups',
+    '/kametis',
   ];
   const lists = await Promise.all(paths.map((path) => api.request('GET', path)));
   lists.forEach((response, index) => expect(response.status, paths[index]).toBe(200));
@@ -210,7 +280,7 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
         probed.push(`${method} ${path}`);
       }
     }
-    expect(probed.length).toBeGreaterThanOrEqual(39);
+    expect(probed.length).toBeGreaterThanOrEqual(52);
   }, 300_000);
 
   it("never lists or counts another user's data", async () => {
@@ -228,6 +298,7 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
       '/telegram/link',
       '/me/export',
       '/groups?includeArchived=true',
+      '/kametis',
     ];
     for (const path of listPaths) {
       const response = await bob.request('GET', path);
@@ -283,6 +354,13 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
         'POST',
         `/groups/${own.groups}/settlements`,
         { ...settlementBody(bobData), toMemberId: aliceData.group.memberId },
+      ],
+      // Nor can anyone from another kameti be paid for or put in the payout order of Bob's.
+      ['POST', `/kametis/${own.kametis}/payments`, { memberId: aliceData.kameti.memberId, round: 2 }],
+      [
+        'PUT',
+        `/kametis/${own.kametis}/order`,
+        { memberIds: [bobData.kameti.memberId, aliceData.kameti.otherMemberId] },
       ],
     ];
     for (const [method, path, body] of attempts) {

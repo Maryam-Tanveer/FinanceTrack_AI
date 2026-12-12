@@ -6,6 +6,8 @@ interface ConfirmButtonProps extends Omit<ButtonProps, 'onClick'> {
   /** Label after the first click, e.g. "Delete for good?". */
   confirmLabel: string;
   onConfirm: () => void;
+  /** Destructive actions read red; others (handing over money, undoing a mark) keep the variant's color. */
+  tone?: 'destructive' | 'neutral';
 }
 
 /**
@@ -17,6 +19,7 @@ export const ConfirmButton = ({
   onConfirm,
   children,
   className,
+  tone = 'destructive',
   ...props
 }: ConfirmButtonProps) => {
   const [isArmed, setIsArmed] = useState(false);
@@ -30,7 +33,7 @@ export const ConfirmButton = ({
       variant="ghost"
       size="sm"
       {...props}
-      className={cn('text-destructive hover:text-destructive', className)}
+      className={cn(tone === 'destructive' && 'text-destructive hover:text-destructive', className)}
       onClick={() => {
         if (isArmed) {
           setIsArmed(false);

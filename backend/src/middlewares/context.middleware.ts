@@ -5,6 +5,7 @@ import { logger } from '../lib/logger';
 import type { SendEmail } from '../lib/mailer';
 import { resolveEmailSender } from '../services/email.service';
 import { handOverGroups } from '../services/group.service';
+import { handOverKametis } from '../services/kameti.service';
 import { initializeNewUser } from '../services/user.service';
 import type { AppEnv } from '../types/app.types';
 import { detectRuntime } from '../utils/runtime.util';
@@ -45,7 +46,10 @@ export const requestContext = createMiddleware<AppEnv>(async (c, next) => {
       if (detectRuntime() !== 'node') c.executionCtx.waitUntil(promise);
     }),
     onUserCreated: (userId) => initializeNewUser(db, userId),
-    beforeUserDeleted: (userId) => handOverGroups(db, userId),
+    beforeUserDeleted: async (userId) => {
+      await handOverGroups(db, userId);
+      await handOverKametis(db, userId);
+    },
   });
 
   const result = await auth.api.getSession({ headers: c.req.raw.headers });

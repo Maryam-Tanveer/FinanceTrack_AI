@@ -234,3 +234,70 @@ export interface GroupInvite {
   revokedAt: Date | null;
   createdAt: Date;
 }
+
+// ── Kameti (rotating savings committee, shared between users) ───────────────
+
+export const KAMETI_FREQUENCIES = ['WEEKLY', 'MONTHLY'] as const;
+export type KametiFrequency = (typeof KAMETI_FREQUENCIES)[number];
+
+export const KAMETI_STATUSES = ['ACTIVE', 'COMPLETED', 'CANCELLED'] as const;
+export type KametiStatus = (typeof KAMETI_STATUSES)[number];
+
+export const KAMETI_ROLES = ['ORGANIZER', 'MEMBER'] as const;
+export type KametiRole = (typeof KAMETI_ROLES)[number];
+
+export interface Kameti {
+  id: string;
+  name: string;
+  description: string | null;
+  currency: string;
+  /** What each member pays per round, in minor units. */
+  contributionAmount: number;
+  frequency: KametiFrequency;
+  /** One round per member: everyone takes the pot once. */
+  totalRounds: number;
+  /** The first round whose pot hasn't been handed over yet. */
+  currentRound: number;
+  /** The first round's due date, YYYY-MM-DD. */
+  startDate: string;
+  status: KametiStatus;
+  createdById: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** A place in a kameti: a signed-up user, or just a name until someone claims it with an invite. */
+export interface KametiMember {
+  id: string;
+  kametiId: string;
+  userId: string | null;
+  displayName: string;
+  role: KametiRole;
+  /** The round in which they take the pot. */
+  payoutRound: number;
+  payoutReceivedAt: Date | null;
+  joinedAt: Date;
+}
+
+/** One member's contribution for one round. Unconfirmed until the organizer confirms it. */
+export interface KametiPayment {
+  id: string;
+  kametiId: string;
+  memberId: string;
+  round: number;
+  amount: number;
+  paidAt: Date;
+  note: string | null;
+  recordedById: string | null;
+  confirmedAt: Date | null;
+  createdAt: Date;
+}
+
+export interface KametiInvite {
+  id: string;
+  kametiId: string;
+  code: string;
+  expiresAt: Date;
+  revokedAt: Date | null;
+  createdAt: Date;
+}
