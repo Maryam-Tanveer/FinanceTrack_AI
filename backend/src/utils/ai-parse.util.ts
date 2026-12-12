@@ -7,37 +7,15 @@ import { TRANSACTION_RULES } from './ledger.util';
 import type { ParseContext } from './rules-parser.util';
 import { accountPhrases, categoryPhrases, matchName, personPhrases } from './text-match.util';
 
-/** Workers AI model with JSON mode that handles Roman Urdu well. ~50 neurons per message. */
+/**
+ * Workers AI model that handles Roman Urdu well. ~50 neurons per message.
+ * JSON mode (response_format) is deliberately not used: tested live, its constrained decoding
+ * cannot emit null for optional fields and produced junk values and wrong types. The prompt asks
+ * for JSON only, and readAiDrafts pulls the object out of the reply and validates it.
+ */
 export const AI_PARSE_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
 const MAX_DRAFTS = 10;
-
-/** JSON schema the model must follow (Workers AI JSON mode). Nulls are allowed and cleaned up later. */
-export const AI_PARSE_SCHEMA = {
-  type: 'object',
-  properties: {
-    transactions: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          type: { type: 'string', enum: [...TRANSACTION_TYPES] },
-          amount: { type: 'number' },
-          currency: { type: 'string' },
-          account: { type: 'string' },
-          toAccount: { type: 'string' },
-          category: { type: 'string' },
-          person: { type: 'string' },
-          note: { type: 'string' },
-          date: { type: 'string' },
-          confidence: { type: 'number' },
-        },
-        required: ['type'],
-      },
-    },
-  },
-  required: ['transactions'],
-} as const;
 
 const formatDay = (context: ParseContext) => {
   const { now } = context;
@@ -55,7 +33,7 @@ export const buildParseMessages = (text: string, context: ParseContext, currency
 
   const system = `You turn a short message about money into transactions for a personal finance app used in Pakistan. Messages may be in English, Roman Urdu (Urdu in Latin letters) or a mix.
 
-Reply with JSON: {"transactions": [...]}, one item per transaction in the message (usually one).
+Reply with only JSON, no other text: {"transactions": [...]}, one item per transaction in the message (usually one).
 Each item has:
 - type: EXPENSE (spent, paid, kharcha), INCOME (received, salary, mila), TRANSFER (between the user's own accounts), LEND (the user gave a loan, "udhaar diye"), BORROW (the user took a loan, "udhaar liye"), DEBT_COLLECTED (someone paid the user back), DEBT_REPAID (the user paid someone back).
 - amount: the number as written, e.g. 1500.5. Never convert currencies. Use null if there is no amount.
@@ -67,6 +45,10 @@ Each item has:
 - note: a short English description of at most 6 words, without the amount, e.g. "Lunch at office".
 - date: YYYY-MM-DD if the message says when ("kal" means yesterday, "parson" two days ago), else null.
 - confidence: how sure you are, from 0 to 1.
+
+Example. Message: "kal 1.5k ka petrol jazzcash se, aur Ali ko 2000 udhaar diye"
+Reply: {"transactions": [{"type": "EXPENSE", "amount": 1500, "currency": null, "account": "JazzCash", "toAccount": null, "category": "Transport", "person": null, "note": "Petrol", "date": "<yesterday>", "confidence": 0.9}, {"type": "LEND", "amount": 2000, "currency": null, "account": null, "toAccount": null, "category": null, "person": "Ali", "note": "Loan to Ali", "date": null, "confidence": 0.9}]}
+(Use only account and category names that exist in the lists below.)
 
 Today is ${formatDay(context)}. The user's main currency is ${currency}.
 Accounts: ${list(context.accounts.map((account) => `${account.name} (${account.currency})`))}

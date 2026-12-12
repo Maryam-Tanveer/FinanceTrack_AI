@@ -1,5 +1,12 @@
 import { z } from '@hono/zod-openapi';
 import { TRANSACTION_TYPES } from '../types/domain.types';
+import {
+  AUDIO_TYPES,
+  IMAGE_TYPES,
+  isAllowedType,
+  MAX_AUDIO_BYTES,
+  MAX_IMAGE_BYTES,
+} from '../utils/ai-media.util';
 import { DRAFT_FIELDS } from '../utils/draft.util';
 import { DateTimeSchema } from './common.validator';
 
@@ -44,16 +51,44 @@ const DraftSchema = z
   })
   .openapi('TransactionDraft');
 
-export const ParseResponseSchema = z
+const ParseResultFields = {
+  source: z.enum(['ai', 'rules']).openapi({ description: 'Whether Workers AI or the rules parser read it.' }),
+  aiLimitReached: z.boolean().openapi({
+    description: "True when today's AI allowance is used up and the rules parser answered instead.",
+  }),
+  drafts: z.array(DraftSchema),
+};
+
+export const ParseResponseSchema = z.object({ data: z.object(ParseResultFields) }).openapi('ParseResult');
+
+const MB = 1024 * 1024;
+
+/** An uploaded file of an allowed type and size. */
+const fileField = (allowed: readonly string[], maxBytes: number, what: string) =>
+  z
+    .custom<File>((value) => value instanceof File, `Attach a ${what}.`)
+    .refine((file) => file.size > 0, `The ${what} is empty.`)
+    .refine((file) => file.size <= maxBytes, `The ${what} must be ${maxBytes / MB} MB or smaller.`)
+    .refine((file) => isAllowedType(file.type, allowed), `This ${what} format isn't supported.`)
+    .openapi({ type: 'string', format: 'binary' });
+
+export const VoiceBodySchema = z
+  .object({ file: fileField(AUDIO_TYPES, MAX_AUDIO_BYTES, 'voice note') })
+  .openapi('VoiceUpload', {
+    description: `Audio up to ${MAX_AUDIO_BYTES / MB} MB: ${AUDIO_TYPES.join(', ')}.`,
+  });
+
+export const ReceiptBodySchema = z
+  .object({ file: fileField(IMAGE_TYPES, MAX_IMAGE_BYTES, 'photo') })
+  .openapi('ReceiptUpload', {
+    description: `Image up to ${MAX_IMAGE_BYTES / MB} MB: ${IMAGE_TYPES.join(', ')}.`,
+  });
+
+export const MediaParseResponseSchema = z
   .object({
     data: z.object({
-      source: z
-        .enum(['ai', 'rules'])
-        .openapi({ description: 'Whether Workers AI or the rules parser read it.' }),
-      aiLimitReached: z.boolean().openapi({
-        description: "True when today's AI allowance is used up and the rules parser answered instead.",
-      }),
-      drafts: z.array(DraftSchema),
+      text: z.string().openapi({ description: 'What the AI heard or read, so the user can check it.' }),
+      ...ParseResultFields,
     }),
   })
-  .openapi('ParseResult');
+  .openapi('MediaParseResult');

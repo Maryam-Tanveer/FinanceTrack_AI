@@ -59,11 +59,20 @@ export const ERROR_RESPONSES = {
   401: errorResponse('Not signed in'),
   404: errorResponse('Not found'),
   409: errorResponse('Conflict with existing data'),
+  413: errorResponse('The upload is too large'),
+  422: errorResponse('The upload could not be read'),
+  429: errorResponse("Today's AI allowance is used up"),
+  502: errorResponse('An outside service failed'),
   503: errorResponse('A required service is unavailable or not configured'),
 } as const;
 
 export const jsonBody = <T extends z.ZodType>(schema: T) => ({
   content: { 'application/json': { schema } },
+  required: true,
+});
+
+export const formBody = <T extends z.ZodType>(schema: T) => ({
+  content: { 'multipart/form-data': { schema } },
   required: true,
 });
 

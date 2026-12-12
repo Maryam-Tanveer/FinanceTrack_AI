@@ -34,6 +34,12 @@ const TelegramUserSchema = z.looseObject({
   first_name: z.string().optional(),
 });
 
+const TelegramFileSchema = z.looseObject({
+  file_id: z.string(),
+  file_size: z.number().int().optional(),
+  mime_type: z.string().optional(),
+});
+
 /** Only the parts of a Telegram update the bot reads; everything else is ignored. */
 export const TelegramUpdateSchema = z.looseObject({
   update_id: z.number().int(),
@@ -43,6 +49,10 @@ export const TelegramUpdateSchema = z.looseObject({
       chat: z.looseObject({ id: z.number().int(), type: z.string() }),
       from: TelegramUserSchema.optional(),
       text: z.string().optional(),
+      caption: z.string().optional(),
+      voice: TelegramFileSchema.optional(),
+      audio: TelegramFileSchema.optional(),
+      photo: z.array(TelegramFileSchema).optional(),
     })
     .optional(),
   callback_query: z

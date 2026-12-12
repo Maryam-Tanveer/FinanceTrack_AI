@@ -3,12 +3,12 @@ import { Plus, Search } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { modifierKeyLabel } from '@/lib/platform';
-import { useTransactionDialog } from '@/features/transactions/transaction-dialog-context';
+import { useQuickAdd } from '@/features/quick-add/quick-add-context';
 import { UserMenu } from './UserMenu';
 
-/** Search (⌘K), quick add and the account menu. On phones it also carries the logo. */
+/** Search (⌘K), Add (opens Quick add) and the account menu. On phones it also carries the logo. */
 export const TopBar = ({ onOpenCommand }: { onOpenCommand: () => void }) => {
-  const transactionDialog = useTransactionDialog();
+  const quickAdd = useQuickAdd();
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-3 px-4 md:px-6">
@@ -30,7 +30,7 @@ export const TopBar = ({ onOpenCommand }: { onOpenCommand: () => void }) => {
             {modifierKeyLabel()} K
           </kbd>
         </button>
-        <Button className="hidden md:inline-flex" onClick={() => transactionDialog.open()}>
+        <Button className="hidden md:inline-flex" onClick={quickAdd.open}>
           <Plus />
           Add transaction
         </Button>

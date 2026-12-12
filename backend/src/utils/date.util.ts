@@ -86,3 +86,7 @@ export const periodBuckets = (anchor: TZDate, period: Period, count: number): Da
     toRange(addPeriods(last, period, index - (count - 1)), period),
   );
 };
+
+/** The user's local calendar date, as the UTC midnight Prisma stores for a date column. */
+export const localDay = (now: TZDate): Date =>
+  new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));

@@ -8,9 +8,10 @@ import { countAiRequest } from '../../models/ai-usage.model';
 import { listCategories } from '../../models/category.model';
 import { listPersons } from '../../models/person.model';
 import { findUserSettings } from '../../models/user-settings.model';
-import { AI_PARSE_MODEL, AI_PARSE_SCHEMA, buildParseMessages, readAiDrafts } from '../../utils/ai-parse.util';
+import { AI_PARSE_MODEL, buildParseMessages, readAiDrafts } from '../../utils/ai-parse.util';
 import { expandAmountWords } from '../../utils/amount-text.util';
-import { resolveTimezone } from '../../utils/date.util';
+import { withTimeout } from '../../utils/async.util';
+import { localDay, resolveTimezone } from '../../utils/date.util';
 import { type DraftCandidate, finalizeDraft, type TransactionDraft } from '../../utils/draft.util';
 import { type ParseContext, parseWithRules } from '../../utils/rules-parser.util';
 
@@ -30,22 +31,12 @@ export interface AiOptions {
   ai: AiRunner | undefined;
   /** AI requests allowed per user per day (their local date). */
   dailyLimit?: number;
+  /**
+   * Set when the caller already counted this request (voice and receipts count once for the
+   * transcription or image reading and the parse together).
+   */
+  alreadyCounted?: boolean;
 }
-
-/** The user's local calendar date, as the UTC midnight Prisma stores for a date column. */
-const localDay = (now: TZDate): Date => new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-
-const withTimeout = async <T>(promise: Promise<T>, ms: number): Promise<T> => {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Timed out after ${ms} ms`)), ms);
-  });
-  try {
-    return await Promise.race([promise, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
-};
 
 /** Asks Workers AI; returns null (and logs why, without the user's text) if the answer is unusable. */
 const parseWithAi = async (
@@ -58,7 +49,6 @@ const parseWithAi = async (
     const raw = await withTimeout(
       ai.run(AI_PARSE_MODEL, {
         messages: buildParseMessages(expandAmountWords(text), context, currency),
-        response_format: { type: 'json_schema', json_schema: AI_PARSE_SCHEMA },
         temperature: 0.1,
         max_tokens: 800,
       }),
@@ -83,7 +73,7 @@ const parseWithAi = async (
 export const parseTransactionText = async (
   db: Db,
   userId: string,
-  { ai, dailyLimit = DEFAULT_AI_DAILY_LIMIT }: AiOptions,
+  { ai, dailyLimit = DEFAULT_AI_DAILY_LIMIT, alreadyCounted = false }: AiOptions,
   text: string,
 ): Promise<ParseResult> => {
   const [settings, accounts, categories, persons] = await Promise.all([
@@ -97,7 +87,8 @@ export const parseTransactionText = async (
   const context: ParseContext = { accounts, categories, persons, now };
 
   // Only requests that would really reach the AI count toward the limit.
-  const aiLimitReached = ai ? (await countAiRequest(db, userId, localDay(now))) > dailyLimit : false;
+  const aiLimitReached =
+    ai && !alreadyCounted ? (await countAiRequest(db, userId, localDay(now))) > dailyLimit : false;
   const fromAi = ai && !aiLimitReached ? await parseWithAi(ai, text, context, currency) : null;
   const candidates = fromAi ?? parseWithRules(text, context);
   const draftContext = {
