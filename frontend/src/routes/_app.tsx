@@ -8,7 +8,8 @@ import { AppearanceSync } from '@/features/settings/components/AppearanceSync';
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context, location }) => {
     const me = await requireUser(context.queryClient, location.href);
-    if (!isOnboarded(me)) throw redirect({ to: '/onboarding' });
+    // Deep links (like a group invite) wait until onboarding is done.
+    if (!isOnboarded(me)) throw redirect({ to: '/onboarding', search: { redirect: location.href } });
   },
   component: AppLayout,
 });

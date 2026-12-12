@@ -57,6 +57,7 @@ const errorResponse = (description: string) => ({
 export const ERROR_RESPONSES = {
   400: errorResponse('Invalid request'),
   401: errorResponse('Not signed in'),
+  403: errorResponse('Not allowed for your role'),
   404: errorResponse('Not found'),
   409: errorResponse('Conflict with existing data'),
   413: errorResponse('The upload is too large'),

@@ -446,14 +446,15 @@ model Group {
   name           String
   description    String?
   currency       String    @default("PKR")
-  createdById    String
+  /// Null once the creator's account is deleted; the group stays with its other members.
+  createdById    String?
   /// Set when the group is linked to a Telegram group chat.
   telegramChatId String?   @unique
   archivedAt     DateTime? @db.Timestamptz(3)
   createdAt      DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
-  createdBy   User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy   User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
   members     GroupMember[]
   invites     GroupInvite[]
   expenses    GroupExpense[]
@@ -509,7 +510,8 @@ model GroupExpense {
   id             String            @id @default(uuid(7))
   groupId        String
   paidByMemberId String
-  createdById    String
+  /// Who entered it; null once their account is deleted (the expense stays for everyone else).
+  createdById    String?
   description    String
   amount         BigInt
   splitMethod    SplitMethod       @default(EQUAL)
@@ -523,7 +525,7 @@ model GroupExpense {
 
   group     Group               @relation(fields: [groupId], references: [id], onDelete: Cascade)
   paidBy    GroupMember         @relation(fields: [paidByMemberId], references: [id], onDelete: NoAction)
-  createdBy User                @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
   shares    GroupExpenseShare[]
 
   @@unique([groupId, billCode])
@@ -537,6 +539,9 @@ model GroupExpenseShare {
   expenseId String
   memberId  String
   amount    BigInt
+  /// What was entered for this person, so an edit shows the split as it was made:
+  /// EXACT minor units, PERCENTAGE hundredths of a percent, SHARES a share count; null for EQUAL.
+  value     Int?
 
   expense GroupExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
   member  GroupMember  @relation(fields: [memberId], references: [id], onDelete: NoAction)
@@ -554,14 +559,14 @@ model GroupSettlement {
   toMemberId   String
   amount       BigInt
   note         String?
-  createdById  String
+  createdById  String?
   occurredAt   DateTime @db.Timestamptz(3)
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
 
   group      Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
   fromMember GroupMember @relation("SettlementFrom", fields: [fromMemberId], references: [id], onDelete: NoAction)
   toMember   GroupMember @relation("SettlementTo", fields: [toMemberId], references: [id], onDelete: NoAction)
-  createdBy  User        @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy  User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([groupId, occurredAt])
   @@map("group_settlements")

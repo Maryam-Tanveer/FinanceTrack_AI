@@ -4,6 +4,7 @@ import { createPrismaClient, type Db } from '../lib/prisma';
 import { logger } from '../lib/logger';
 import type { SendEmail } from '../lib/mailer';
 import { resolveEmailSender } from '../services/email.service';
+import { handOverGroups } from '../services/group.service';
 import { initializeNewUser } from '../services/user.service';
 import type { AppEnv } from '../types/app.types';
 import { detectRuntime } from '../utils/runtime.util';
@@ -44,6 +45,7 @@ export const requestContext = createMiddleware<AppEnv>(async (c, next) => {
       if (detectRuntime() !== 'node') c.executionCtx.waitUntil(promise);
     }),
     onUserCreated: (userId) => initializeNewUser(db, userId),
+    beforeUserDeleted: (userId) => handOverGroups(db, userId),
   });
 
   const result = await auth.api.getSession({ headers: c.req.raw.headers });

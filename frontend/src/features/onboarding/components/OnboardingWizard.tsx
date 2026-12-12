@@ -25,7 +25,7 @@ const STEPS = [
   },
 ] as const;
 
-export const OnboardingWizard = () => {
+export const OnboardingWizard = ({ redirectTo }: { redirectTo: string }) => {
   const me = useMe();
   const navigate = useNavigate();
   const updateSettings = useUpdateSettings();
@@ -35,7 +35,7 @@ export const OnboardingWizard = () => {
 
   const finish = async () => {
     await updateSettings.mutateAsync({ onboardingCompleted: true });
-    await navigate({ to: '/dashboard' });
+    await navigate({ to: redirectTo });
   };
 
   return (

@@ -6,13 +6,22 @@ import {
   Settings,
   Target,
   Users,
+  UsersRound,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
   to:
-    '/dashboard' | '/transactions' | '/accounts' | '/budgets' | '/goals' | '/bills' | '/people' | '/settings';
+    | '/dashboard'
+    | '/transactions'
+    | '/accounts'
+    | '/budgets'
+    | '/goals'
+    | '/bills'
+    | '/people'
+    | '/groups'
+    | '/settings';
   label: string;
   icon: LucideIcon;
   /** Shown on the phone tab bar; the rest sit under "More". */
@@ -28,5 +37,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/goals', label: 'Goals', icon: Target, onTabBar: false },
   { to: '/bills', label: 'Bills', icon: CalendarClock, onTabBar: false },
   { to: '/people', label: 'People', icon: Users, onTabBar: false },
+  { to: '/groups', label: 'Groups', icon: UsersRound, onTabBar: false },
   { to: '/settings', label: 'Settings', icon: Settings, onTabBar: false },
 ];

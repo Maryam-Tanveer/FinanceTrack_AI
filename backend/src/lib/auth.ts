@@ -13,6 +13,8 @@ export interface AuthDependencies {
   sendEmail: SendEmail;
   /** Runs once after a user row is created (settings, default categories). */
   onUserCreated: (userId: string) => Promise<void>;
+  /** Runs just before a user deletes their account (hands their groups over to someone else). */
+  beforeUserDeleted: (userId: string) => Promise<void>;
 }
 
 /**
@@ -32,7 +34,7 @@ export const parseOrigins = (value: string | undefined): string[] =>
  * Better Auth instance. Built per request because the database client is per request
  * on Cloudflare Workers. Mounted at `/api/auth/*`.
  */
-export const createAuth = ({ env, db, sendEmail, onUserCreated }: AuthDependencies) => {
+export const createAuth = ({ env, db, sendEmail, onUserCreated, beforeUserDeleted }: AuthDependencies) => {
   const isProduction = env.ENVIRONMENT === 'production';
   const googleConfigured = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
@@ -79,7 +81,13 @@ export const createAuth = ({ env, db, sendEmail, onUserCreated }: AuthDependenci
 
     // Deleting the account removes every row the user owns (the database cascades from users).
     // Better Auth asks for the password, or for a sign-in within the last day when there is none.
-    user: { deleteUser: { enabled: true } },
+    // Shared groups outlive them: each one they own is handed to another member first.
+    user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (user) => beforeUserDeleted(user.id),
+      },
+    },
 
     session: {
       expiresIn: 60 * 60 * 24 * 30, // 30 days

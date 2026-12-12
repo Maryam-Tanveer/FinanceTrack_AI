@@ -12,10 +12,22 @@ import { anonymous, type ApiClient, BASE_URL, signUp, TEST_PASSWORD } from './cl
 
 type Json = Record<string, unknown>;
 type Resource =
-  'accounts' | 'categories' | 'transactions' | 'persons' | 'budgets' | 'goals' | 'bills' | 'reminders';
+  | 'accounts'
+  | 'categories'
+  | 'transactions'
+  | 'persons'
+  | 'budgets'
+  | 'goals'
+  | 'bills'
+  | 'reminders'
+  | 'groups';
+
+/** Records inside a group, for nested paths like `/groups/{id}/expenses/{expenseId}`. */
+type GroupPart = 'memberId' | 'otherMemberId' | 'expenseId' | 'settlementId' | 'inviteId';
 
 interface Owned {
   ids: Record<Resource, string>;
+  group: Record<GroupPart, string>;
   /** Every id user A owns, to check that none of them shows up anywhere for user B. */
   all: string[];
 }
@@ -26,6 +38,10 @@ const nextMonth = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 
 /** Valid request bodies for B's probes, so a 404 can't be a validation error in disguise. */
 const probeBody = (path: string, method: string, own: Owned): Json | undefined => {
   if (method === 'get' || method === 'delete') return undefined;
+  if (path.includes('/members')) return { displayName: 'Changed by someone else' };
+  if (path.includes('/expenses')) return expenseBody(own);
+  if (path.includes('/settlements')) return settlementBody(own);
+  if (path.endsWith('/invites')) return undefined;
   if (path.endsWith('/contributions')) return { amount: 100 };
   if (path.endsWith('/pay')) return { accountId: own.ids.accounts };
   if (path.endsWith('/restore')) return undefined;
@@ -33,6 +49,57 @@ const probeBody = (path: string, method: string, own: Owned): Json | undefined =
   if (path.startsWith('/budgets')) return { amount: 100 };
   if (path.startsWith('/reminders')) return { text: 'changed by someone else' };
   return { name: 'Changed by someone else' };
+};
+
+type Members = { group: Pick<Owned['group'], 'memberId' | 'otherMemberId'> };
+
+const expenseBody = (own: Members): Json => ({
+  description: 'Dinner',
+  amount: 3_000,
+  paidByMemberId: own.group.memberId,
+  splitMethod: 'EQUAL',
+  split: [{ memberId: own.group.memberId }, { memberId: own.group.otherMemberId }],
+});
+
+const settlementBody = (own: Members): Json => ({
+  fromMemberId: own.group.otherMemberId,
+  toMemberId: own.group.memberId,
+  amount: 500,
+});
+
+/** Fills `path`'s placeholders with the given user's ids. */
+const fillPath = (path: string, owned: Owned) =>
+  path
+    .replace('{id}', owned.ids[path.split('/')[1] as Resource] ?? 'x')
+    .replace(/\{(\w+)\}/g, (_, name: string) => owned.group[name as GroupPart] ?? 'x');
+
+interface GroupDetail {
+  id: string;
+  myMemberId: string;
+  members: { id: string; isYou: boolean }[];
+}
+
+/** A group with a second member (a name only), one expense, one payment and an invite link. */
+const createGroup = async (api: ApiClient, owner: string) => {
+  const created = await api.request('POST', '/groups', { name: `${owner} trip` });
+  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  const groupId = (created.body as { data: GroupDetail }).data.id;
+  const added = await api.request('POST', `/groups/${groupId}/members`, { displayName: `${owner} cousin` });
+  expect(added.status, JSON.stringify(added.body)).toBe(201);
+  const detail = (added.body as { data: GroupDetail }).data;
+  const group = {
+    memberId: detail.myMemberId,
+    otherMemberId: detail.members.find((member) => !member.isYou)?.id ?? '',
+  };
+  const post = async (path: string, body?: Json) => {
+    const response = await api.request('POST', `/groups/${groupId}${path}`, body);
+    expect(response.status, `${path}: ${JSON.stringify(response.body)}`).toBe(201);
+    return (response.body as { data: { id: string } }).data.id;
+  };
+  const expenseId = await post('/expenses', expenseBody({ group }));
+  const settlementId = await post('/settlements', settlementBody({ group }));
+  const inviteId = await post('/invites');
+  return { groupId, group: { ...group, expenseId, settlementId, inviteId } };
 };
 
 const createData = async (api: ApiClient, owner: string): Promise<Owned> => {
@@ -85,8 +152,9 @@ const createData = async (api: ApiClient, owner: string): Promise<Owned> => {
     text: `${owner} reminder`,
     dueAt: new Date(Date.now() + 86_400_000).toISOString(),
   });
-  const ids = { accounts, categories, transactions, persons, budgets, goals, bills, reminders };
-  return { ids, all: [...Object.values(ids), savings, loan, transfer] };
+  const { groupId: groups, group } = await createGroup(api, owner);
+  const ids = { accounts, categories, transactions, persons, budgets, goals, bills, reminders, groups };
+  return { ids, group, all: [...Object.values(ids), ...Object.values(group), savings, loan, transfer] };
 };
 
 /** What user A can see; compared before and after B's attempts. */
@@ -100,6 +168,7 @@ const snapshot = async (api: ApiClient) => {
     '/goals',
     '/bills',
     '/reminders',
+    '/groups',
   ];
   const lists = await Promise.all(paths.map((path) => api.request('GET', path)));
   lists.forEach((response, index) => expect(response.status, paths[index]).toBe(200));
@@ -120,7 +189,7 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
     bobData = await createData(bob, 'Bob');
     before = await snapshot(alice);
     paths = ((await bob.request('GET', '/openapi.json')).body as { paths: typeof paths }).paths;
-  }, 120_000);
+  }, 300_000);
 
   it("gives 404 for every /{id} endpoint called with another user's id", async () => {
     const probed: string[] = [];
@@ -132,7 +201,7 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
       for (const method of Object.keys(operations)) {
         const response = await bob.request(
           method.toUpperCase(),
-          path.replace('{id}', id),
+          fillPath(path, aliceData),
           probeBody(path, method, bobData),
         );
         expect(response.status, `${method.toUpperCase()} ${path}: ${JSON.stringify(response.body)}`).toBe(
@@ -141,8 +210,8 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
         probed.push(`${method} ${path}`);
       }
     }
-    expect(probed.length).toBeGreaterThanOrEqual(25);
-  }, 120_000);
+    expect(probed.length).toBeGreaterThanOrEqual(39);
+  }, 300_000);
 
   it("never lists or counts another user's data", async () => {
     const listPaths = [
@@ -158,6 +227,7 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
       '/stats/trend?period=year',
       '/telegram/link',
       '/me/export',
+      '/groups?includeArchived=true',
     ];
     for (const path of listPaths) {
       const response = await bob.request('GET', path);
@@ -198,6 +268,22 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
       ['POST', '/bills', { name: 'x', amount: 100, nextDueOn: today, accountId: other.accounts }],
       ['POST', '/bills', { name: 'y', amount: 100, nextDueOn: today, categoryId: other.categories }],
       ['POST', `/bills/${own.bills}/pay`, { accountId: other.accounts }],
+      // Someone from another group can't pay for, share in or settle up in Bob's group.
+      [
+        'POST',
+        `/groups/${own.groups}/expenses`,
+        { ...expenseBody(bobData), paidByMemberId: aliceData.group.memberId },
+      ],
+      [
+        'POST',
+        `/groups/${own.groups}/expenses`,
+        { ...expenseBody(bobData), split: [{ memberId: aliceData.group.otherMemberId }] },
+      ],
+      [
+        'POST',
+        `/groups/${own.groups}/settlements`,
+        { ...settlementBody(bobData), toMemberId: aliceData.group.memberId },
+      ],
     ];
     for (const [method, path, body] of attempts) {
       const response = await bob.request(method, path, body);
@@ -223,7 +309,7 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
     const deleted = await carol.request('POST', '/auth/delete-user', { password: TEST_PASSWORD });
     expect(deleted.status, JSON.stringify(deleted.body)).toBe(200);
     expect((await carol.request('GET', '/me')).status).toBe(401);
-  });
+  }, 180_000);
 
   it("leaves the other user's data exactly as it was", async () => {
     expect(await snapshot(alice)).toEqual(before);
@@ -235,10 +321,9 @@ describe.skipIf(!BASE_URL)('tenant isolation', () => {
     for (const [path, operations] of Object.entries(paths)) {
       if (open.has(path) || path.startsWith('/auth')) continue;
       for (const method of Object.keys(operations)) {
-        const target = path.replace('{id}', aliceData.ids[path.split('/')[1] as Resource] ?? 'x');
         const response = await guest.request(
           method.toUpperCase(),
-          target,
+          fillPath(path, aliceData),
           probeBody(path, method, aliceData),
         );
         expect(response.status, `${method.toUpperCase()} ${path}`).toBe(401);

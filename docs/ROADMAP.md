@@ -88,7 +88,14 @@ See also: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [CONVENTIONS.md](CONVENTIONS.m
   - Lines that can't be read (bad dates, no amount, transfers in our export) are listed with the reason and left out. Excel files can be saved as CSV first
 
 ### Phase 4: Differentiators
-- [ ] Groups and bill splitting: invite links, shares, settle up, simplified debts
+- [x] Groups and bill splitting: invite links, shares, settle up, simplified debts
+  - `/groups` lists every group with what the user gets back or owes in it. A group page has Activity (expenses and payments), Balances ("who pays whom", each with Record) and Members
+  - Expenses split equally, by exact amounts, by percentages (stored in hundredths, so 33.33% is exact) or by shares. Shares always add up to the expense to the paisa: leftover paisa go to the largest remainders. What was typed is stored with each share, so an edit reopens the split as entered. The form shows what is left to assign as you type
+  - Balances are computed from expenses and payments every time, never stored. "Who pays whom" is the fewest payments that settle everyone (greedy: the one owing most pays the one owed most)
+  - People can be added by name before they have an account. An invite link (`/join/<code>`, 14 days, can be turned off) lets them sign up, pick their name ("Which one is you?") and keep their history. New users go through onboarding first and land back on the invite
+  - Roles: the owner (one), admins and members. Owners and admins rename the group, archive it and remove people; only the owner changes roles and deletes the group, and only once everyone is settled. Whoever added an expense or payment, or a manager, can change it. Nobody can leave or be removed while they owe or are owed money
+  - Members see each other's names only, never user ids or emails. An outsider gets 404 for everything in a group, checked by the isolation e2e suite, and `tests/e2e/groups.e2e.ts` covers invites, permissions, balances and settling up
+  - When an owner deletes their account, each group goes to an admin (or the longest-standing member with an account); their place stays as a name, so the history still adds up. A group with nobody else who has an account is deleted with them
 - [ ] Kameti: members, payout order, monthly paid tracking
 - [ ] Insights: AI chat over your data, health score, runway, cash-flow forecast
 - [x] Settings: profile, appearance, categories, **Connect Telegram**, notifications, export data, delete account
