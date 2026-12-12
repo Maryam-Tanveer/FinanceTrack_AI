@@ -24,6 +24,7 @@ import {
   monthlyCost,
 } from '../utils/bill.util';
 import { resolveTimezone } from '../utils/date.util';
+import { dueOccurrences, loggedAt } from '../utils/schedule.util';
 import { prepareTransaction } from './transaction.service';
 
 export interface BillWithStatus extends RecurringBill {
@@ -111,11 +112,21 @@ export interface CreateBillInput {
   categoryId?: string | null;
 }
 
+/** Logging a bill by itself needs to know which account pays it. */
+const assertAutoLogAccount = (bill: { autoLog?: boolean; accountId?: string | null }) => {
+  if (bill.autoLog && !bill.accountId) {
+    throw new ValidationError('Choose the account it is paid from to log it automatically.', [
+      { path: 'accountId', message: 'Choose the account it is paid from to log it automatically.' },
+    ]);
+  }
+};
+
 export const createBill = async (
   db: Db,
   userId: string,
   { nextDueOn, ...input }: CreateBillInput,
 ): Promise<BillWithStatus> => {
+  assertAutoLogAccount(input);
   await assertReferences(db, userId, input);
   const timezone = await userTimezone(db, userId);
   const bill = await insertBill(db, userId, { ...input, nextDueAt: dueDateFromDay(nextDueOn, timezone) });
@@ -133,6 +144,10 @@ export const updateBill = async (
   { nextDueOn, ...changes }: UpdateBillInput,
 ): Promise<BillWithStatus> => {
   const bill = await getOwnedBill(db, userId, id);
+  assertAutoLogAccount({
+    autoLog: changes.autoLog ?? bill.autoLog,
+    accountId: changes.accountId === undefined ? bill.accountId : changes.accountId,
+  });
   await assertReferences(db, userId, {
     accountId: changes.accountId !== bill.accountId ? changes.accountId : null,
     categoryId: changes.categoryId !== bill.categoryId ? changes.categoryId : null,
@@ -197,4 +212,37 @@ export const payBill = async (
     advanceDueDate(bill.nextDueAt, bill.frequency, timezone),
   );
   return { transaction: result.transaction, bill: withStatus(result.bill, timezone) };
+};
+
+/**
+ * Logs every period of an automatic bill whose morning has come (catching up missed ones) and
+ * moves its due date past them. Each period is written together with its new due date, so a
+ * failure halfway leaves the bill consistent and the job carries on from there next time.
+ */
+export const autoLogBill = async (
+  db: Db,
+  bill: RecurringBill,
+  { now, timezone }: { now: Date; timezone: string },
+): Promise<{ logged: Transaction[]; nextDueAt: Date }> => {
+  if (!bill.accountId) return { logged: [], nextDueAt: bill.nextDueAt };
+  const { dates } = dueOccurrences(bill, now, timezone);
+  const logged: Transaction[] = [];
+  let nextDueAt = bill.nextDueAt;
+  for (const dueAt of dates) {
+    const payment = await prepareTransaction(db, bill.userId, {
+      type: 'EXPENSE',
+      amount: bill.amount,
+      accountId: bill.accountId,
+      categoryId: bill.categoryId,
+      note: bill.name,
+      // Noon on the due day, or now if that is still ahead (it is logged from the morning on).
+      occurredAt: new Date(Math.min(loggedAt(dueAt).getTime(), now.getTime())),
+      source: 'RECURRING',
+      recurringBillId: bill.id,
+    });
+    nextDueAt = advanceDueDate(dueAt, bill.frequency, timezone);
+    const result = await recordBillPayment(db, bill.userId, bill.id, payment, nextDueAt);
+    logged.push(result.transaction);
+  }
+  return { logged, nextDueAt };
 };

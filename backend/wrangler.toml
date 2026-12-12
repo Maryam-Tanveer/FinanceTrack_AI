@@ -8,9 +8,10 @@ workers_dev = true
 [ai]
 binding = "AI"
 
-# Cron triggers (enabled in Phase 4)
-# [triggers]
-# crons = ["0 3 * * *"]
+# Scheduled jobs: automatic bills, bill and personal reminders, Monday summaries, clean-up.
+# Every 15 minutes, so reminders are on time; each run only does what has come due.
+[triggers]
+crons = ["*/15 * * * *"]
 
 [vars]
 ENVIRONMENT = "production"

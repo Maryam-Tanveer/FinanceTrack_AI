@@ -38,15 +38,21 @@ export const splitBills = (bills: readonly Bill[]): { active: Bill[]; paused: Bi
 export const upcomingBills = (bills: readonly Bill[], days = 14, limit = 4): Bill[] =>
   bills.filter((bill) => bill.isActive && bill.daysUntilDue <= days).slice(0, limit);
 
-export const billFormSchema = z.object({
-  name: z.string().trim().min(1, 'Give the bill a name.').max(60, 'Use 60 characters or fewer.'),
-  amount: positiveMoney('Enter the usual amount, like 4,500.'),
-  frequency: z.enum(['WEEKLY', 'MONTHLY', 'YEARLY']),
-  nextDueOn: z.iso.date('Pick the next due date.'),
-  remindDaysBefore: z.string().transform(Number),
-  accountId: optionalId,
-  categoryId: optionalId,
-});
+export const billFormSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Give the bill a name.').max(60, 'Use 60 characters or fewer.'),
+    amount: positiveMoney('Enter the usual amount, like 4,500.'),
+    frequency: z.enum(['WEEKLY', 'MONTHLY', 'YEARLY']),
+    nextDueOn: z.iso.date('Pick the next due date.'),
+    remindDaysBefore: z.string().transform(Number),
+    accountId: optionalId,
+    categoryId: optionalId,
+    autoLog: z.boolean(),
+  })
+  .refine((values) => !values.autoLog || values.accountId, {
+    message: 'Choose the account it is paid from to log it automatically.',
+    path: ['accountId'],
+  });
 
 export type BillFormInput = z.input<typeof billFormSchema>;
 export type BillFormOutput = z.output<typeof billFormSchema>;
@@ -61,6 +67,7 @@ export const billFormDefaults = (bill: Bill | undefined, today: string): BillFor
   remindDaysBefore: String(bill?.remindDaysBefore ?? 3),
   accountId: bill?.accountId ?? '',
   categoryId: bill?.categoryId ?? '',
+  autoLog: bill?.autoLog ?? false,
 });
 
 export const payFormSchema = z.object({

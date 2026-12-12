@@ -179,6 +179,7 @@ describe('bills', () => {
         remindDaysBefore: '3',
         accountId: '',
         categoryId: '',
+        autoLog: false,
       }),
     ).toEqual({
       name: 'K-Electric',
@@ -188,6 +189,7 @@ describe('bills', () => {
       remindDaysBefore: 3,
       accountId: null,
       categoryId: null,
+      autoLog: false,
     });
   });
 });
@@ -197,5 +199,28 @@ describe('calendar dates', () => {
     expect(formatCalendarDate('2026-12-20', KARACHI, now)).toBe('20 Dec');
     expect(formatCalendarDate('2027-01-05', KARACHI, now)).toBe('5 Jan 2027');
     expect(formatCalendarMonth('2027-06-30')).toBe('Jun 2027');
+  });
+});
+
+describe('billFormSchema automatic logging', () => {
+  const values = {
+    name: 'Rent',
+    amount: '50,000',
+    frequency: 'MONTHLY' as const,
+    nextDueOn: '2026-12-31',
+    remindDaysBefore: '3',
+    accountId: '',
+    categoryId: '',
+    autoLog: true,
+  };
+
+  it('needs the account it is paid from', () => {
+    const result = billFormSchema.safeParse(values);
+    expect(result.error?.issues[0]?.path).toEqual(['accountId']);
+  });
+
+  it('is fine with an account, or when switched off', () => {
+    expect(billFormSchema.safeParse({ ...values, accountId: 'a1' }).success).toBe(true);
+    expect(billFormSchema.safeParse({ ...values, autoLog: false }).success).toBe(true);
   });
 });

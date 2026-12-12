@@ -26,7 +26,7 @@ export const Field = ({ label, error, hint, aside, className, children }: FieldP
   const messageId = `${id}-message`;
   const message = error ?? hint;
   return (
-    <div className={cn('grid gap-2', className)}>
+    <div className={cn('grid content-start gap-2', className)}>
       <div className="flex items-center justify-between">
         <Label htmlFor={id}>{label}</Label>
         {aside}

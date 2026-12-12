@@ -29,3 +29,15 @@ export const updateReminder = (
 export const deleteReminder = async (db: Db, id: string): Promise<void> => {
   await db.reminder.delete({ where: { id } });
 };
+
+/** Unsent reminders whose time has come, across all users (for the scheduled job), oldest first. */
+export const findDueReminders = (db: Db, now: Date, limit: number): Promise<Reminder[]> =>
+  db.reminder.findMany({
+    where: { sentAt: null, dueAt: { lte: now } },
+    orderBy: { dueAt: 'asc' },
+    take: limit,
+  });
+
+export const markReminderSent = async (db: Db, userId: string, id: string, at: Date): Promise<void> => {
+  await db.reminder.updateMany({ where: { id, userId, sentAt: null }, data: { sentAt: at } });
+};
