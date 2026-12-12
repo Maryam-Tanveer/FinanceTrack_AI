@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { ListPlus, LogOut, Monitor, Moon, Plus, Sun } from 'lucide-react';
+import { ListPlus, LogOut, Monitor, Moon, Plus, Sun, Upload } from 'lucide-react';
 import { useEffect } from 'react';
 import {
   Command,
@@ -71,6 +71,13 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
               <CommandItem onSelect={run(() => transactionDialog.open())} keywords={['form', 'manual']}>
                 <ListPlus />
                 Add with the form
+              </CommandItem>
+              <CommandItem
+                onSelect={run(() => navigate({ to: '/import' }))}
+                keywords={['csv', 'bank', 'statement', 'upload']}
+              >
+                <Upload />
+                Import a CSV statement
               </CommandItem>
             </CommandGroup>
             <CommandGroup heading="Go to">

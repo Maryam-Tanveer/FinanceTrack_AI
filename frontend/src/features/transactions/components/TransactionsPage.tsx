@@ -22,6 +22,7 @@ import { useTransactionDialog } from '../transaction-dialog-context';
 import { useDeleteTransactionWithUndo } from '../use-delete-transaction';
 import { TransactionFilters } from './TransactionFilters';
 import { TransactionRow } from './TransactionRow';
+import { TransactionsMenu } from './TransactionsMenu';
 import { TransactionTable } from './TransactionTable';
 
 const route = getRouteApi('/_app/transactions');
@@ -38,15 +39,14 @@ export const TransactionsPage = () => {
   const persons = usePersons();
   const { timezone } = me.settings;
 
-  const transactions = useInfiniteQuery(
-    transactionsInfiniteOptions({
-      ...rangeBounds(search.range, timezone),
-      type: search.type,
-      accountId: search.accountId,
-      categoryId: search.categoryId,
-      search: search.q,
-    }),
-  );
+  const filters = {
+    ...rangeBounds(search.range, timezone),
+    type: search.type,
+    accountId: search.accountId,
+    categoryId: search.categoryId,
+    search: search.q,
+  };
+  const transactions = useInfiniteQuery(transactionsInfiniteOptions(filters));
   const rows = transactions.data?.pages.flatMap((page) => page.data) ?? [];
   const accountsById = byId(accounts.data?.data ?? []);
   const categoriesById = byId(categories.data ?? []);
@@ -63,10 +63,13 @@ export const TransactionsPage = () => {
       <PageHeader
         title="Transactions"
         actions={
-          <Button onClick={() => transactionDialog.open()} className="max-md:hidden">
-            <Plus />
-            Add transaction
-          </Button>
+          <>
+            <TransactionsMenu filters={filters} />
+            <Button onClick={() => transactionDialog.open()} className="max-md:hidden">
+              <Plus />
+              Add transaction
+            </Button>
+          </>
         }
       />
       <div className="grid gap-4">

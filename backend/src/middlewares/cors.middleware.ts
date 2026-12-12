@@ -10,6 +10,8 @@ export const corsMiddleware = createMiddleware<AppEnv>((c, next) =>
     credentials: true,
     allowHeaders: ['Content-Type', 'Authorization'],
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    // Lets a web app on another origin read the CSV export's file name.
+    exposeHeaders: ['Content-Disposition'],
     maxAge: 600,
   })(c, next),
 );

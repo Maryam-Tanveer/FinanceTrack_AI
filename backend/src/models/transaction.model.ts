@@ -154,3 +154,29 @@ export const findLatestTransaction = async (
   });
   return row ? toTransaction(row) : null;
 };
+
+/** Type, amount and time of an account's own transactions in a window: what import compares against. */
+export const listAccountMovements = async (
+  db: Db,
+  userId: string,
+  accountId: string,
+  { from, to }: { from: Date; to: Date },
+): Promise<{ type: TransactionType; amount: number; occurredAt: Date }[]> => {
+  const rows = await db.transaction.findMany({
+    where: { userId, accountId, deletedAt: null, occurredAt: { gte: from, lt: to } },
+    select: { type: true, amount: true, occurredAt: true },
+  });
+  return rows.map((row) => ({ ...row, amount: fromDbAmount(row.amount) }));
+};
+
+/** Inserts many transactions in one statement; all or nothing. Returns how many were written. */
+export const createTransactions = async (
+  db: Db,
+  userId: string,
+  data: readonly TransactionData[],
+): Promise<number> => {
+  const result = await db.transaction.createMany({
+    data: data.map((item) => ({ ...toRowData(item), userId }) as Prisma.TransactionCreateManyInput),
+  });
+  return result.count;
+};

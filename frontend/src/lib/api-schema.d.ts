@@ -630,6 +630,148 @@ export interface paths {
         };
         trace?: never;
     };
+    "/transactions/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download matching transactions as CSV (same filters as the list) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Inclusive start (occurredAt). */
+                    from?: string;
+                    /** @description Exclusive end (occurredAt). */
+                    to?: string;
+                    type?: "EXPENSE" | "INCOME" | "TRANSFER" | "LEND" | "BORROW" | "DEBT_COLLECTED" | "DEBT_REPAID";
+                    /** @description Transactions from or to this account. */
+                    accountId?: string;
+                    categoryId?: string;
+                    personId?: string;
+                    /** @description Searches the note and original text. */
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description CSV with a header row, UTF-8 with BOM */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/csv": string;
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many transactions; export a shorter range */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import bank-statement rows into one account (dry run first to review) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ImportTransactionsBody"];
+                };
+            };
+            responses: {
+                /** @description Dry run: suggested categories and likely duplicates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportResult"];
+                    };
+                };
+                /** @description Rows saved */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportResult"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/transactions": {
         parameters: {
             query?: never;
@@ -3023,6 +3165,48 @@ export interface components {
             icon?: string;
             sortOrder?: number;
             archived?: boolean;
+        };
+        ImportResult: {
+            data: {
+                rows: {
+                    /** Format: uuid */
+                    categoryId: string | null;
+                    /** @description The account already has this type and amount on that day. */
+                    duplicate: boolean;
+                }[];
+                created: number;
+            };
+        };
+        ImportTransactionsBody: {
+            /** Format: uuid */
+            accountId: string;
+            /**
+             * @description true only checks: suggested categories and likely duplicates. Nothing is saved.
+             * @default false
+             */
+            dryRun: boolean;
+            rows: {
+                /**
+                 * Format: date
+                 * @description The day, in the user's timezone.
+                 * @example 2027-06-30
+                 */
+                date: string;
+                /** @enum {string} */
+                type: "EXPENSE" | "INCOME";
+                /**
+                 * @description Amount in minor units (paisa). Rs 1,250.50 is 125050.
+                 * @example 125050
+                 */
+                amount: number;
+                /** @example Lunch with the team */
+                note?: string | null;
+                /**
+                 * Format: uuid
+                 * @description Leave empty to have one suggested from the note.
+                 */
+                categoryId?: string | null;
+            }[];
         };
         TransactionPage: {
             data: components["schemas"]["Transaction"][];
